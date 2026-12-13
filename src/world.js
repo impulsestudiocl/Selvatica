@@ -8,7 +8,7 @@ import { FRAMES, RENDER, frameState } from './choreo.js';
 // - Frente (#world, encima del texto): el frasco recortado con su máscara + polvo flotante. Así el frasco
 //   pasa por delante de los titulares.
 const FPS = 30;
-const SRC = '/selvatica.mp4';
+const SRC = `${import.meta.env.BASE_URL}selvatica.mp4`; // funciona también bajo /Selvatica/ (GitHub Pages)
 
 function makeVideo(src) {
   const v = document.createElement('video');
