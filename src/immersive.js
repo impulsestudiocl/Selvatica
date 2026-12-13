@@ -58,6 +58,8 @@ export async function start() {
   s.reveal = 0;
   tl.fromTo(s, { reveal: 0 }, { reveal: 1, duration: at('anatomia', 0) - at('objeto', 0.3), ease: 'power1.inOut', immediateRender: false }, at('objeto', 0.3));
   tl.to(s, { veil: 0.55, duration: 1 - at('comprar', 0) }, at('comprar', 0));
+  // En la compra el frasco vuelve al fondo: la capa delantera no debe tapar el formulario
+  tl.fromTo(s, { front: 1 }, { front: 0, duration: Math.max(0.001, at('comprar', 0) - at('esencia', 0.97)), immediateRender: false }, at('esencia', 0.97));
 
   // Titulares gigantes: letra por letra, a la deriva mientras dura la sección; el frasco les pasa por delante.
   // El texto original queda para lectores de pantalla en .sr; las letras animadas van aria-hidden.
@@ -78,10 +80,20 @@ export async function start() {
       .to(hero.querySelectorAll('.kick, .hint'), { opacity: 0, y: -30 }, 0);
 
     // Textos editoriales: el tracking se cierra mientras entran
-    gsap.utils.toArray('.ed-title, .ed-text, .ed-label').forEach((el) => {
-      gsap.fromTo(el, { opacity: 0, y: 30, letterSpacing: el.classList.contains('ed-text') ? '.03em' : '.7em' },
+    gsap.utils.toArray('.ed-title').forEach((el) => {
+      gsap.fromTo(el, { opacity: 0, y: 30, letterSpacing: '.7em' },
         { opacity: 1, y: 0, letterSpacing: getComputedStyle(el).letterSpacing, ease: 'none',
           scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 55%', scrub: 1 } });
+    });
+    // Párrafos: palabra por palabra al ritmo del scroll (el texto sigue completo para lectores de pantalla)
+    gsap.utils.toArray('.ed-text, .step--buy .small, .foot p').forEach((el) => {
+      const words = el.textContent.trim().split(/\s+/);
+      if (!el.querySelector('a')) {
+        el.innerHTML = `<span class="sr">${el.textContent}</span><span aria-hidden="true">${words.map((w) => `<span class="wd">${w}</span>`).join(' ')}</span>`;
+      }
+      const targets = el.querySelectorAll('.wd');
+      gsap.fromTo(targets.length ? targets : el, { opacity: 0.08, y: 8 }, { opacity: 1, y: 0, ease: 'none', stagger: 0.05,
+        scrollTrigger: { trigger: el, start: 'top 90%', end: 'bottom 55%', scrub: 1 } });
     });
     // Retrato: la ventana se abre con el scroll y aparece la fórmula
     const fr = document.querySelector('.ed--frame');
@@ -97,7 +109,12 @@ export async function start() {
       const r = c.getBoundingClientRect();
       const d = Math.min(1, Math.abs(r.left + r.width / 2 - innerWidth / 2) / (innerWidth * 0.45));
       gsap.set(c, { scale: 1 - d * 0.14, opacity: 1 - d * 0.6 });
+      gsap.set(c.querySelector('.size-card__txt'), { opacity: 1 - Math.min(1, d * 1.6), y: d * 20 }); // el texto solo en la tarjeta centrada
     });
+    // Entrada: el rótulo y la fila suben antes de que la sección se fije
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sizes, start: 'top 85%', end: 'top top', scrub: 1 } })
+      .from(sizes.querySelector('.ed-label'), { opacity: 0, letterSpacing: '.9em' }, 0)
+      .from(track, { opacity: 0, yPercent: 18 }, 0);
     gsap.fromTo(track, { x: () => innerWidth / 2 - centerX(cards[0]) }, {
       x: () => innerWidth / 2 - centerX(cards[cards.length - 1]), ease: 'none', onUpdate: focus,
       scrollTrigger: { trigger: sizes, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: focus },
@@ -124,8 +141,10 @@ export async function start() {
         .to(rest, { opacity: 0, y: -30, duration: 0.03 }, 0.9)
         .to(chars, { opacity: 0, yPercent: -50, duration: 0.04, stagger: 0.004 }, 0.93);
     });
-    gsap.utils.toArray('.step--buy .step__inner > *').forEach((el) => {
-      gsap.from(el, { opacity: 0, y: 40, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' } });
+    // Compra: cada pieza entra al ritmo del scroll (título, tamaños uno a uno, botón)
+    gsap.utils.toArray('#t-comprar, .buy legend, .buy .size, .buy .cta').forEach((el) => {
+      gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 65%', scrub: 1 } });
     });
   }
 

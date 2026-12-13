@@ -296,3 +296,4 @@ html { background: var(--bg); }
 .is-static .ed--sizes .ed-label { position: static; }
 .is-static .size-track { width: auto; justify-content: center; flex-wrap: wrap; }
 @media (max-width: 760px) { .size-card { height: 62vh; } }
+.wd { display: inline-block; }
