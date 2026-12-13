@@ -104,6 +104,7 @@ export async function createWorld(visual, body, runSignal, onContextLost) {
 
   let width = 1;
   let height = 1;
+  let cover = { w: 1, h: 1 }; // render 16:9 escalado para cubrir la pantalla
   let frame = 0;
   let target = 0;
   let lastTime;
@@ -116,8 +117,10 @@ export async function createWorld(visual, body, runSignal, onContextLost) {
     renderer.setSize(width, height, false);
     Object.assign(ortho, { right: width, bottom: height });
     ortho.updateProjectionMatrix();
+    const scale = Math.max(width / RENDER.width, height / RENDER.height);
+    cover = { w: RENDER.width * scale, h: RENDER.height * scale };
     foreground.position.set(width / 2, height / 2, 0);
-    foreground.scale.set(width, -height, 1);
+    foreground.scale.set(cover.w, -cover.h, 1);
   }
 
   function render(time) {
@@ -149,7 +152,7 @@ export async function createWorld(visual, body, runSignal, onContextLost) {
     frameState(frame, pose);
     camera.position.copy(pose.cam);
     camera.lookAt(pose.look);
-    camera.setViewOffset(width, height, pose.shift * width, 0, width, height);
+    camera.setViewOffset(cover.w, cover.h, (cover.w - width) / 2 + pose.shift * cover.w, (cover.h - height) / 2, width, height);
     motes.uniforms.uTime.value = time / 1000;
     renderer.render(scene, camera);
   }

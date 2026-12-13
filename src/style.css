@@ -266,8 +266,12 @@ html:not(.three) .pyramid__fallback {
   scroll-margin-top: calc(var(--header) + var(--film-top));
 }
 /* El frasco ocupa todo el ancho y pasa por encima de los textos de cada capítulo */
-.is-immersive .experience__body { --film-width: min(100%, calc((100svh - var(--header) - 2 * var(--film-top)) * 16 / 9)); }
-.is-immersive .experience__visual { margin-inline: auto; }
+/* El frasco y su estela cubren toda la pantalla y pasan por encima de los textos */
+.is-immersive .experience__visual {
+  width: 100vw; height: 100svh; aspect-ratio: auto;
+  margin-left: calc(50% - 50vw); margin-bottom: -100svh; scroll-margin-top: 0;
+}
+.is-immersive .experience__visual .stage, .is-immersive #world { width: 100%; height: 100%; aspect-ratio: auto; }
 .stage, #world {
   position: absolute; inset: 0;
   display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
