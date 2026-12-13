@@ -410,3 +410,7 @@ html:not(.three) .pyramid__fallback {
 @media (prefers-reduced-motion: reduce) {
   .link, .button, .top, .top__row, .size, .format__media img, .subnav nav a, .subnav nav a::after { transition: none; }
 }
+
+/* Póster del primer cuadro (con transparencia) mientras el video carga */
+.is-immersive .experience__visual .stage { background: url(/img/frasco-poster.webp) center / cover no-repeat; }
+.is-immersive .experience__visual.is-ready .stage { background: none; }

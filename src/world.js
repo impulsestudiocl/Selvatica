@@ -48,14 +48,8 @@ export async function createWorld(visual, body, runSignal, onContextLost) {
 
   let tracks;
   try {
-    const response = await fetch(SRC, { signal });
-    if (!response.ok) throw new Error(`Respuesta ${response.status} al cargar el render.`);
-    const videoBlob = await response.blob();
-    signal.throwIfAborted();
-
-    const url = URL.createObjectURL(videoBlob);
-    signal.addEventListener('abort', () => URL.revokeObjectURL(url), { once: true });
-    const loaded = [loadVideo(plate, url, signal), loadVideo(plate, url, signal)];
+    // Sin descargar el archivo entero: el video se transmite y el primer cuadro aparece al tiro
+    const loaded = [loadVideo(plate, SRC, signal), loadVideo(plate, SRC, signal)];
     await Promise.all(loaded.map(({ ready }) => ready));
     signal.throwIfAborted();
 
@@ -179,6 +173,7 @@ export async function createWorld(visual, body, runSignal, onContextLost) {
   }, { once: true });
 
   renderer.setAnimationLoop(render);
+  visual.classList.add('is-ready'); // el canvas ya dibuja: se quita el póster
   return {
     resize,
     setFrame(next) { target = THREE.MathUtils.clamp(next, 0, FRAMES - 1); },

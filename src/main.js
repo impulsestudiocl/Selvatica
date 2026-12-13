@@ -122,6 +122,8 @@ if ('IntersectionObserver' in window) {
     updateMotion();
   }, { rootMargin: '440px' });
   observer.observe(experience);
+  // Precarga apenas termina la página: el frasco ya está listo cuando el usuario baja
+  addEventListener('load', () => { nearExperience = true; observer.disconnect(); updateMotion(); }, { once: true });
 } else {
   nearExperience = true;
 }
