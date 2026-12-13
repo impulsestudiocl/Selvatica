@@ -90,7 +90,7 @@ export async function createWorld(visual, body, runSignal, onContextLost) {
         vec2 maskUV = vec2(vUv.x, 0.5 * vUv.y);
         vec3 color = mix(texture2D(low, colorUV).rgb, texture2D(high, colorUV).rgb, blend);
         float mask = mix(texture2D(low, maskUV).r, texture2D(high, maskUV).r, blend);
-        gl_FragColor = vec4(color, smoothstep(0.08, 0.92, mask));
+        gl_FragColor = vec4(color, mask); // alfa real del render: el aerosol conserva sus bordes suaves
       }
     `,
   }));

@@ -11,3 +11,9 @@ assets-src/selvatica30.mp4
 assets-src/selvatica120.mp4
 assets-src/view.png
 assets-src/studio_test_*.webp
+# Render del frasco con alfa: PNG pesados y exportaciones (>100 MB o regenerables con npm run video)
+assets-src/frames_alpha/
+assets-src/mask3/
+assets-src/selvatica_frasco_alpha.webm
+assets-src/selvatica_frasco_empaquetado.mp4
+assets-src/selvatica_selva_HQ.mp4
