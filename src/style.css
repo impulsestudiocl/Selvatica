@@ -414,3 +414,24 @@ html:not(.three) .pyramid__fallback {
 /* Póster del primer cuadro (con transparencia) mientras el video carga */
 .is-immersive .experience__visual .stage { background: url(/img/frasco-poster.webp) center / cover no-repeat; }
 .is-immersive .experience__visual.is-ready .stage { background: none; }
+
+/* Franja en movimiento bajo el recorrido del frasco */
+.ticker {
+  position: relative; z-index: 2; width: 100vw; margin: 0 0 0 calc(50% - 50vw); overflow-x: clip; overflow-y: visible;
+  background: var(--bg, #070d0b); border-block: 1px solid var(--line);
+  padding-block: clamp(1rem, 2.4vw, 1.6rem);
+}
+/* Fundido hacia la franja: el aerosol no termina en un corte seco */
+.ticker::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 9vh; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bg, #070d0b));
+}
+.ticker__track { display: flex; width: max-content; animation: ticker 38s linear infinite; }
+.ticker__track span {
+  display: flex; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); padding-right: clamp(1.5rem, 4vw, 3.5rem);
+  font: 300 clamp(1rem, 2vw, 1.6rem)/1 var(--sans, sans-serif); letter-spacing: .32em; text-transform: uppercase;
+  color: var(--ink, #eef2ea); white-space: nowrap;
+}
+.ticker__track span::after { content: "✦"; font-size: .55em; color: var(--gold); letter-spacing: 0; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
