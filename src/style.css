@@ -243,7 +243,7 @@ html:not(.three) .pyramid__fallback {
   position: relative;
 }
 /* Con el frasco animado cada capítulo dura más scroll: el frasco gira, se abre y rocía */
-.three .experience__body { --steps: max(30rem, 110svh); }
+.three .experience__body { --steps: max(30rem, 190svh); }
 .experience__step {
   display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); align-items: center;
   gap: var(--film-gap); min-height: var(--steps); padding-block: 2rem;
@@ -262,24 +262,31 @@ html:not(.three) .pyramid__fallback {
 .is-light ::selection { background: var(--ink-dark); color: var(--ivory); }
 .is-light :focus-visible { outline-color: var(--ink-dark); }
 
-.formats { overflow: hidden; }
-.formats__track { width: min(100% - 2 * var(--gutter), 82rem); margin-inline: auto; padding-block: clamp(5rem, 9vw, 8rem); }
-.formats__intro { display: grid; gap: 1.2rem; }
-.formats__lead { max-width: 32ch; color: var(--muted-dark); }
-.formats__grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2vw, 2rem);
-  list-style: none; margin: clamp(2.5rem, 4vw, 3.5rem) 0 0; padding: 0;
+/* Formatos: foto oscura fija de fondo y tarjetas apaisadas con marco negro y texto centrado */
+.formats { position: relative; overflow: hidden; background: var(--night, #050a08); color: var(--ivory); }
+.formats__bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+  filter: grayscale(1) brightness(.42) contrast(1.05); pointer-events: none;
 }
-.format__media { overflow: hidden; aspect-ratio: 4 / 5; background: #e3dfd5; }
-.format__media img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.4s var(--ease); }
+.formats::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5,10,8,.55), transparent 35%, transparent 70%, rgba(5,10,8,.6)); pointer-events: none; }
+.formats__intro { position: relative; z-index: 1; display: grid; gap: 1.2rem; width: min(100% - 2 * var(--gutter), 82rem); margin-inline: auto; padding-top: clamp(5rem, 9vw, 8rem); }
+.formats__lead { max-width: 32ch; color: #d6d9d2; }
+.formats__track { position: relative; z-index: 1; width: min(100% - 2 * var(--gutter), 82rem); margin-inline: auto; padding-block: clamp(2.5rem, 5vw, 4rem) clamp(5rem, 9vw, 8rem); }
+.formats__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2vw, 2rem); list-style: none; margin: 0; padding: 0; }
+.format { position: relative; }
+/* Foto completa (sin marco negro), recortada en vertical para que entren la mano y el frasco */
+.format__media { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #000; }
+.format__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transition: scale 1.4s var(--ease); }
 .format:hover .format__media img { scale: 1.05; }
+/* Descripción bajo la imagen: marca arriba, tamaño a la izquierda y nombre o "Elegir" a la derecha */
 .format__caption {
-  display: flex; align-items: baseline; justify-content: space-between; gap: .6rem 1rem;
-  padding-block: 1rem; border-bottom: 1px solid var(--line-dark);
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .55rem 1rem;
+  padding: 1.1rem 0 1rem; border-bottom: 1px solid rgba(241, 238, 231, .22); color: var(--ivory);
 }
-.format__caption h3 { font-size: inherit; letter-spacing: inherit; }
-.format__caption p, .format__caption .link { color: var(--muted-dark); }
-.format__caption .link:hover { color: var(--ink-dark); }
+.format__caption::before { content: "Selvática"; grid-column: 1 / -1; font-size: .72rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.format__caption h3 { font-size: clamp(1.25rem, 1.8vw, 1.7rem); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.format__caption p, .format__caption .link { font-size: .75rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: #d6d9d2; }
+.format__caption .link:hover { color: #fff; }
 
 .purchase { padding-block: clamp(6rem, 12vw, 11rem); }
 .purchase__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: clamp(2.5rem, 9vw, 9rem); }
@@ -361,18 +368,14 @@ html:not(.three) .pyramid__fallback {
   .purchase__image img { max-height: 26rem; object-position: 50% 54%; }
 }
 
-/* Carrusel horizontal de formatos en escritorio */
+/* Escritorio: la sección se fija y la fila de tarjetas entra por la derecha y sale por la izquierda */
 @media (min-width: 761px) {
-  .motion .formats { height: 100svh; min-height: 40rem; }
-  .motion .formats__track {
-    display: flex; align-items: center; gap: clamp(3rem, 6vw, 6rem);
-    width: max-content; height: 100%; margin: 0; padding: var(--header) var(--gutter) 2rem;
-  }
-  .motion .formats__intro { flex: none; width: clamp(18rem, 26vw, 25rem); }
-  .motion .formats__grid { display: flex; gap: clamp(1.5rem, 3vw, 3rem); margin: 0; }
-  .motion .format { flex: none; width: clamp(17rem, 25vw, 26rem); }
-  .motion .format:nth-child(2) { margin-top: 10svh; }
-  .motion .format__media img { width: 118%; max-width: none; margin-left: -9%; }
+  .motion .formats { height: 100svh; min-height: 40rem; display: flex; flex-direction: column; }
+  .motion .formats__intro { padding-top: calc(var(--header) + clamp(1.5rem, 4vh, 3rem)); }
+  .motion .formats__track { flex: 1; display: flex; align-items: center; width: 100%; margin: 0; padding: 0 0 3vh; }
+  .motion .formats__grid { display: flex; gap: clamp(1.25rem, 2.5vw, 2.5rem); width: max-content; will-change: transform; }
+  /* Tarjetas grandes: la foto ocupa hasta ~46 % del alto de pantalla */
+  .motion .format { flex: none; width: min(calc(46svh * 4 / 5), 34vw); }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {

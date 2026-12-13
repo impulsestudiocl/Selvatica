@@ -17,7 +17,8 @@ const TAU = Math.PI * 2;
 // ScrollSmoother va antes que cualquier ScrollTrigger. data-speed en la campaña da el parallax.
 // En pantallas táctiles queda el scroll nativo (smoothTouch por defecto).
 const smoother = motion
-  ? ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: 1.25, effects: true })
+  // speed 2/3: cada giro de rueda avanza un tercio menos, así toda la página dura un 50 % más de scroll.
+  ? ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: 1.6, speed: 2 / 3, effects: true })
   : null;
 const goTo = (target, smooth = true) => (smoother ? smoother.scrollTo(target, smooth, 'top top') : target.scrollIntoView());
 
@@ -311,17 +312,19 @@ function sillage() {
 }
 
 function formats() {
-  const track = $('.formats__track');
-  const distance = () => track.scrollWidth - innerWidth;
-  const slide = gsap.to(track, {
-    x: () => -distance(), ease: 'none',
-    scrollTrigger: { trigger: '#formatos', start: 'top top', end: () => `+=${distance() + innerHeight * 0.6}`, pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true },
+  // Como en la referencia: la fila entra desde fuera por la derecha, cruza la pantalla y sale por la izquierda
+  // mientras el fondo queda fijo. Cada tarjeta se aclara al pasar por el centro.
+  const grid = $('.formats__grid');
+  const cards = $$('.format');
+  const width = () => grid.scrollWidth;
+  const focus = () => cards.forEach((card) => {
+    const box = card.getBoundingClientRect();
+    const d = Math.min(1, Math.abs(box.left + box.width / 2 - innerWidth / 2) / (innerWidth * 0.6));
+    card.style.opacity = String(1 - d * 0.45);
   });
-  $$('.format').forEach((card) => {
-    gsap.fromTo(card.querySelector('img'), { xPercent: -7 }, {
-      xPercent: 7, ease: 'none',
-      scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true },
-    });
+  gsap.fromTo(grid, { x: () => innerWidth }, {
+    x: () => -width(), ease: 'none', onUpdate: focus,
+    scrollTrigger: { trigger: '#formatos', start: 'top top', end: () => `+=${(innerWidth + width()) * 1.6}`, pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true, onRefresh: focus },
   });
 }
 
@@ -392,6 +395,12 @@ document.fonts.ready.then(() => {
     if (root.classList.contains('three')) sprayScenes(conditions.portrait);
     reveals($('#objeto'));
     if (conditions.wide) formats();
+    else $$('.format').forEach((card) => {
+      gsap.fromTo(card, { clipPath: 'inset(100% 0% 0% 0%)', y: 60 }, {
+        clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'power2.out',
+        scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 45%', scrub: true },
+      });
+    });
     reveals($('#formatos'));
     purchase();
     reveals($('#comprar'));
