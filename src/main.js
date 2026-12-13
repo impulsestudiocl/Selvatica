@@ -1,27 +1,122 @@
-const root = document.documentElement;
-const immersive = root.classList.contains('is-immersive');
+const menu = document.getElementById('site-menu');
+const menuToggle = document.getElementById('menu-toggle');
+const mobile = matchMedia('(max-width: 760px)');
 
-// Alternar versión estática / inmersiva (se recuerda entre visitas)
-const toggle = document.getElementById('mode-toggle');
-toggle.textContent = immersive ? 'Versión estática' : 'Versión inmersiva';
-toggle.setAttribute('aria-pressed', String(!immersive));
-toggle.addEventListener('click', () => {
-  try { localStorage.setItem('selvatica-mode', immersive ? 'static' : 'immersive'); } catch {}
-  location.reload();
-});
-
-// shortcut: compra simulada, conectar a la pasarela/carrito real (Shopify, Flow, Webpay) antes de publicar.
-const form = document.getElementById('buy-form');
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const size = new FormData(form).get('size');
-  document.getElementById('buy-status').textContent = `Selvática ${size} ml añadido a tu carrito.`;
-});
-
-// Three.js, GSAP y Lenis solo se descargan en modo inmersivo
-if (immersive) {
-  import('./immersive.js').then((m) => m.start()).catch((err) => {
-    console.error(err);
-    root.classList.replace('is-immersive', 'is-static');
-  });
+function setMenu(open) {
+  menu.classList.toggle('is-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
 }
+
+function updateMenu() {
+  menuToggle.hidden = !mobile.matches;
+  setMenu(false);
+}
+
+document.documentElement.classList.add('has-menu');
+menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') === 'false'));
+menu.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!link || !mobile.matches) return;
+
+  setMenu(false);
+  const section = document.querySelector(link.hash);
+  section.setAttribute('tabindex', '-1');
+  section.focus({ preventScroll: true });
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true') return;
+  setMenu(false);
+  menuToggle.focus();
+});
+mobile.addEventListener('change', updateMenu);
+updateMenu();
+
+const form = document.getElementById('buy-form');
+const buyImage = document.getElementById('buy-image');
+const buyStatus = document.getElementById('buy-status');
+
+function updateFormat() {
+  const size = form.elements.size.value;
+  const image = document.querySelector(`[data-format-image="${size}"]`);
+  buyImage.src = image.src;
+  buyImage.alt = image.alt;
+  buyStatus.textContent = 'Carrito de demostración';
+}
+
+form.addEventListener('change', updateFormat);
+document.querySelectorAll('[data-select-size]').forEach((link) => {
+  link.addEventListener('click', () => {
+    form.elements.size.value = link.dataset.selectSize;
+    updateFormat();
+  });
+});
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  buyStatus.textContent = `Selvática ${form.elements.size.value} ml añadido al carrito de demostración.`;
+});
+updateFormat();
+
+const toggle = document.getElementById('mode-toggle');
+const motionStatus = document.getElementById('motion-status');
+const experience = document.getElementById('objeto');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const modeKey = 'selvatica-mode';
+let enabled = true;
+let nearExperience = false;
+let supported = Boolean(window.WebGL2RenderingContext);
+let run;
+
+try { enabled = localStorage.getItem(modeKey) !== 'static'; } catch {}
+
+function stopMotion() {
+  run?.abort();
+  run = null;
+  experience.classList.remove('is-immersive');
+}
+
+function fallback(controller, error) {
+  if (controller.signal.aborted) return;
+  stopMotion();
+  supported = false;
+  toggle.hidden = true;
+  toggle.setAttribute('aria-pressed', 'false');
+  motionStatus.textContent = 'El recorrido se muestra en imágenes.';
+  if (error) console.warn('Recorrido de Selvática en imágenes.', error);
+}
+
+function updateMotion() {
+  const active = supported && enabled && !motionPreference.matches;
+  toggle.hidden = !supported || motionPreference.matches;
+  toggle.setAttribute('aria-pressed', String(active));
+  if (!active) {
+    stopMotion();
+    return;
+  }
+  if (!nearExperience || run) return;
+
+  const controller = new AbortController();
+  run = controller;
+  import('./immersive.js')
+    .then(({ start }) => start(experience, controller.signal, () => fallback(controller)))
+    .catch((error) => fallback(controller, error));
+}
+
+toggle.addEventListener('click', () => {
+  enabled = !enabled;
+  try { localStorage.setItem(modeKey, enabled ? 'immersive' : 'static'); } catch {}
+  updateMotion();
+});
+motionPreference.addEventListener('change', updateMotion);
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearExperience = true;
+    observer.disconnect();
+    updateMotion();
+  }, { rootMargin: '440px' });
+  observer.observe(experience);
+} else {
+  nearExperience = true;
+}
+updateMotion();

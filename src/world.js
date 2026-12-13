@@ -2,151 +2,182 @@ import * as THREE from 'three';
 import { createMotes } from './nature.js';
 import { FRAMES, RENDER, frameState } from './choreo.js';
 
-// Versión inmersiva = render de Cycles en selvatica.mp4 (30 fps, 1 cuadro por frame de Blender).
-// El video trae dos mitades: arriba el color, abajo la máscara del frasco (render EEVEE de la escena "Mask").
-// - Fondo: dos <video> en el DOM con fundido entre el frame n y n+1, para que el scroll se vea continuo.
-// - Frente (#world, encima del texto): el frasco recortado con su máscara + polvo flotante. Así el frasco
-//   pasa por delante de los titulares.
 const FPS = 30;
-const SRC = `${import.meta.env.BASE_URL}selvatica.mp4`; // funciona también bajo /Selvatica/ (GitHub Pages)
+const SRC = `${import.meta.env.BASE_URL}selvatica.mp4`;
 
-function makeVideo(src) {
-  const v = document.createElement('video');
-  Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src });
-  v.setAttribute('aria-hidden', 'true');
-  v.want = 0; v.has = -1;
-  v.addEventListener('seeked', () => { v.has = Math.floor(v.currentTime * FPS); seek(v); });
-  return v;
-}
-function seek(v) {
-  if (v.seeking || v.has === v.want) return;
-  v.currentTime = (v.want + 0.5) / FPS; // centro del cuadro: evita caer en el anterior por redondeo
-}
-const loaded = (v) => new Promise((res, rej) => {
-  if (v.readyState >= 2) return res();
-  v.addEventListener('loadeddata', res, { once: true });
-  v.addEventListener('error', () => rej(new Error('video')), { once: true });
-});
+function loadVideo(plate, url, signal) {
+  const video = document.createElement('video');
+  Object.assign(video, { muted: true, playsInline: true, preload: 'auto' });
+  const track = { video, wanted: 0, current: -1 };
 
-export async function createWorld(canvas, { reduce }) {
-  const stage = document.querySelector('.stage');
+  const ready = new Promise((resolve, reject) => {
+    video.addEventListener('loadeddata', resolve, { once: true, signal });
+    video.addEventListener('error', () => reject(new Error('No se pudo reproducir el render.')), { once: true, signal });
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+  video.addEventListener('seeked', () => {
+    track.current = Math.floor(video.currentTime * FPS);
+    seek(track);
+  }, { signal });
+  signal.addEventListener('abort', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }, { once: true });
+
+  video.src = url;
+  plate.append(video);
+  return { track, ready };
+}
+
+function seek(track) {
+  if (track.video.seeking || track.current === track.wanted) return;
+  track.video.currentTime = (track.wanted + 0.5) / FPS;
+}
+
+export async function createWorld(visual, body, runSignal, onContextLost) {
+  const loading = new AbortController();
+  const signal = AbortSignal.any([runSignal, loading.signal]);
+  const timeout = setTimeout(() => loading.abort(new Error('El render tardó demasiado en cargar.')), 24000);
+  const canvas = visual.querySelector('canvas');
+  const stage = visual.querySelector('.stage');
   const plate = document.createElement('div');
   plate.className = 'plate';
-  stage.prepend(plate);
+  stage.append(plate);
+  signal.addEventListener('abort', () => plate.remove(), { once: true });
 
-  // Primero se baja el archivo entero: los seeks quedan en memoria y no esperan a la red.
-  let url = SRC;
-  try { url = URL.createObjectURL(await (await fetch(SRC)).blob()); } catch { /* sigue con la URL directa */ }
-  const vids = [makeVideo(url), makeVideo(url)];
-  vids.forEach((v) => plate.append(v));
-  await Promise.all(vids.map(loaded));
-  vids.forEach((v) => { v.has = -1; seek(v); });
+  let tracks;
+  try {
+    const response = await fetch(SRC, { signal });
+    if (!response.ok) throw new Error(`Respuesta ${response.status} al cargar el render.`);
+    const videoBlob = await response.blob();
+    signal.throwIfAborted();
 
-  const small = Math.min(innerWidth, innerHeight) < 700;
-  const pixelRatio = Math.min(devicePixelRatio, 2);
+    const url = URL.createObjectURL(videoBlob);
+    signal.addEventListener('abort', () => URL.revokeObjectURL(url), { once: true });
+    const loaded = [loadVideo(plate, url, signal), loadVideo(plate, url, signal)];
+    await Promise.all(loaded.map(({ ready }) => ready));
+    signal.throwIfAborted();
+
+    tracks = loaded.map(({ track }) => track);
+    tracks.forEach(seek);
+  } finally {
+    clearTimeout(timeout);
+  }
+
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
+  canvas.addEventListener('webglcontextlost', onContextLost, { once: true, signal });
 
-  // Frasco recortado (pantalla en píxeles CSS, y hacia abajo)
-  const texs = vids.map((v) => {
-    const t = new THREE.VideoTexture(v);
-    t.colorSpace = THREE.NoColorSpace; // píxeles tal cual: deben calzar con el <video> de fondo
-    t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
-    return t;
+  const textures = tracks.map(({ video }) => {
+    const texture = new THREE.VideoTexture(video);
+    texture.colorSpace = THREE.NoColorSpace;
+    return texture;
   });
-  const fgMat = new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { tLo: { value: texs[0] }, tHi: { value: texs[1] }, mixHi: { value: 0 }, gain: { value: 1 }, amount: { value: 1 } },
+  const uniforms = { low: { value: textures[0] }, high: { value: textures[1] }, blend: { value: 0 } };
+  const foreground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform sampler2D tLo, tHi; uniform float mixHi, gain, amount; varying vec2 vUv;
-      void main(){
-        vec2 cu = vec2(vUv.x, 0.5 + 0.5 * vUv.y), mu = vec2(vUv.x, 0.5 * vUv.y);
-        vec3 c = mix(texture2D(tLo, cu).rgb, texture2D(tHi, cu).rgb, mixHi);
-        float a = mix(texture2D(tLo, mu).r, texture2D(tHi, mu).r, mixHi);
-        a = smoothstep(0.08, 0.92, a) * amount;
-        gl_FragColor = vec4(c * gain, a);
-      }`,
-  });
-  const fg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fgMat);
-  const fgScene = new THREE.Scene().add(fg);
+      uniform sampler2D low, high;
+      uniform float blend;
+      varying vec2 vUv;
+      void main() {
+        vec2 colorUV = vec2(vUv.x, 0.5 + 0.5 * vUv.y);
+        vec2 maskUV = vec2(vUv.x, 0.5 * vUv.y);
+        vec3 color = mix(texture2D(low, colorUV).rgb, texture2D(high, colorUV).rgb, blend);
+        float mask = mix(texture2D(low, maskUV).r, texture2D(high, maskUV).r, blend);
+        gl_FragColor = vec4(color, smoothstep(0.08, 0.92, mask));
+      }
+    `,
+  }));
+  const cutout = new THREE.Scene().add(foreground);
   const ortho = new THREE.OrthographicCamera(0, 1, 0, 1, -1, 1);
-
-  // Polvo flotante con la misma cámara que Blender
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(RENDER.fovY, RENDER.width / RENDER.height, 0.05, 120);
-  const motes = createMotes({ count: small ? 400 : 900, pixelRatio });
+  const motes = createMotes({ count: 145, pixelRatio });
   scene.add(motes.points);
+  const pose = frameState(0);
 
-  const state = { frame: 0, veil: 0, front: 1, reveal: 1 }; // reveal: el 3D aparece al empezar a bajar
-  const fs = frameState(0);
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  if (!reduce) addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  let width = 1;
+  let height = 1;
+  let frame = 0;
+  let target = 0;
+  let lastTime;
 
-  // Rectángulo "cover" del render en pantalla (misma proporción que la cámara de Blender)
-  let rect = { x: 0, y: 0, w: 1, h: 1 };
   function resize() {
-    const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h, false);
-    Object.assign(ortho, { right: w, bottom: h }); ortho.updateProjectionMatrix();
-    const s = Math.max(w / RENDER.width, h / RENDER.height) * 1.04; // 4% extra: margen para el parallax
-    rect = { w: RENDER.width * s, h: RENDER.height * s };
-    rect.x = (w - rect.w) / 2; rect.y = (h - rect.h) / 2;
-    Object.assign(plate.style, { width: rect.w + 'px', height: rect.h + 'px' });
-    vids.forEach((v) => Object.assign(v.style, { width: rect.w + 'px', height: rect.h * 2 + 'px' }));
+    const box = stage.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    width = box.width;
+    height = box.height;
+    renderer.setSize(width, height, false);
+    Object.assign(ortho, { right: width, bottom: height });
+    ortho.updateProjectionMatrix();
+    foreground.position.set(width / 2, height / 2, 0);
+    foreground.scale.set(width, -height, 1);
   }
-  addEventListener('resize', resize);
-  resize();
 
-  const timer = new THREE.Timer();
-  renderer.setAnimationLoop(() => {
-    timer.update();
-    const time = reduce ? 0 : timer.getElapsed();
-    mouse.sx += (mouse.x - mouse.sx) * 0.05;
-    mouse.sy += (mouse.y - mouse.sy) * 0.05;
-    const px = -mouse.sx * rect.w * 0.012, py = -mouse.sy * rect.h * 0.012; // parallax leve, igual en todas las capas
+  function render(time) {
+    const elapsed = (time - (lastTime ?? time - 16)) / 1000;
+    lastTime = time;
+    frame = THREE.MathUtils.damp(frame, target, 16, Math.min(elapsed, 0.1));
+    if (Math.abs(frame - target) < 0.035) frame = target;
 
-    const f = Math.min(FRAMES - 1, Math.max(0, state.frame));
-    const n = Math.min(FRAMES - 2, Math.floor(f));
-    // Fundido corto a mitad de camino: un fundido largo deja el frasco doble cuando la cámara se mueve
-    const t = Math.min(1, Math.max(0, (f - n - 0.35) / 0.3)), fr = t * t * (3 - 2 * t);
-    // Un video queda en n y el otro en n+1; al cruzar de cuadro solo se busca el que falta
-    let lo = vids.find((v) => v.want === n) || vids[0];
-    let hi = lo === vids[0] ? vids[1] : vids[0];
-    lo.want = n; hi.want = n + 1;
-    seek(lo); seek(hi);
-    const mixHi = hi.has === n + 1 && lo.has === n ? fr : (hi.has === n + 1 ? 1 : 0);
-    lo.style.zIndex = 0; lo.style.opacity = 1;
-    hi.style.zIndex = 1; hi.style.opacity = mixHi;
+    const index = Math.min(FRAMES - 2, Math.floor(frame));
+    const low = tracks.find(({ wanted }) => wanted === index) ?? tracks[0];
+    const high = tracks[1 - tracks.indexOf(low)];
+    low.wanted = index;
+    high.wanted = index + 1;
+    seek(low);
+    seek(high);
 
-    plate.style.transform = `translate3d(${rect.x + px}px, ${rect.y + py}px, 0)`;
-    const gain = 1 - state.veil * 0.45;
-    plate.style.filter = state.veil ? `brightness(${gain.toFixed(3)})` : '';
-    plate.style.opacity = state.reveal;
+    const position = THREE.MathUtils.smoothstep(frame - index, 0.35, 0.65);
+    const blend = high.current === high.wanted ? (low.current === low.wanted ? position : 1) : 0;
+    low.video.style.zIndex = 0;
+    low.video.style.opacity = 1;
+    high.video.style.zIndex = 1;
+    high.video.style.opacity = blend;
+    uniforms.low.value = textures[tracks.indexOf(low)];
+    uniforms.high.value = textures[tracks.indexOf(high)];
+    uniforms.blend.value = blend;
 
     renderer.clear();
-    if (state.front * state.reveal > 0.001) {
-      fgMat.uniforms.tLo.value = texs[vids.indexOf(lo)];
-      fgMat.uniforms.tHi.value = texs[vids.indexOf(hi)];
-      fgMat.uniforms.mixHi.value = mixHi;
-      fgMat.uniforms.gain.value = gain;
-      fgMat.uniforms.amount.value = state.front * state.reveal;
-      fg.position.set(rect.x + px + rect.w / 2, rect.y + py + rect.h / 2, 0);
-      fg.scale.set(rect.w, -rect.h, 1); // y de pantalla hacia abajo: la imagen se voltea
-      renderer.render(fgScene, ortho);
-    }
-
-    frameState(f, fs);
-    camera.position.copy(fs.cam);
-    camera.lookAt(fs.look);
-    // Mismo encuadre que el render: shift de Blender + recorte cover + parallax
-    camera.setViewOffset(rect.w, rect.h, -rect.x - px + fs.shift * rect.w, -rect.y - py, innerWidth, innerHeight);
-    motes.uniforms.uTime.value = time;
-    motes.points.visible = state.reveal > 0.01;
+    renderer.render(cutout, ortho);
+    frameState(frame, pose);
+    camera.position.copy(pose.cam);
+    camera.lookAt(pose.look);
+    camera.setViewOffset(width, height, pose.shift * width, 0, width, height);
+    motes.uniforms.uTime.value = time / 1000;
     renderer.render(scene, camera);
-  });
+  }
 
-  return { state };
+  const sizeObserver = new ResizeObserver(resize);
+  sizeObserver.observe(stage);
+
+  const visibility = new IntersectionObserver(([entry]) => {
+    lastTime = undefined;
+    renderer.setAnimationLoop(entry.isIntersecting ? render : null);
+  });
+  visibility.observe(body);
+
+  signal.addEventListener('abort', () => {
+    sizeObserver.disconnect();
+    visibility.disconnect();
+    renderer.setAnimationLoop(null);
+    textures.forEach((texture) => texture.dispose());
+    foreground.geometry.dispose();
+    foreground.material.dispose();
+    motes.points.geometry.dispose();
+    motes.points.material.dispose();
+    renderer.dispose();
+  }, { once: true });
+
+  renderer.setAnimationLoop(render);
+  return {
+    resize,
+    setFrame(next) { target = THREE.MathUtils.clamp(next, 0, FRAMES - 1); },
+  };
 }

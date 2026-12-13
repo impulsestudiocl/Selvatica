@@ -1,36 +1,31 @@
-# Selvática — landing de perfume
+# Selvática · Eau de Parfum
 
-Vite + GSAP ScrollTrigger + Lenis + Three.js. Página editorial controlada por scroll:
-campaña con fotos (portada, la fórmula, la estela) → el frasco 3D como cierre
-(órbita, elevación, destape y atomizador) → compra.
+Landing en español con una campaña en verde nocturno, un recorrido del frasco al desplazar la página y un selector de formatos. El sitio usa Vite, GSAP ScrollTrigger y Three.js. Las fotografías y las fuentes se sirven desde el proyecto.
 
-```
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # dist/
-```
+## Ejecutar el sitio
 
-## El frasco 3D
+Abre una terminal en la carpeta del proyecto con Node.js 22.12 o una versión posterior compatible con Vite.
 
-No se renderiza en tiempo real: son 300 cuadros de Cycles (`assets-src/frames2`) más la máscara
-del frasco (`assets-src/mask2`, EEVEE) empaquetados en un solo video, `public/selvatica.mp4`
-(color arriba, máscara abajo, todos los cuadros clave). El scroll elige el cuadro y funde entre
-dos `<video>`; el frasco recortado se dibuja en un canvas encima del texto, así pasa por delante
-de los titulares. La cámara de Blender está replicada en `src/choreo.js` para el polvo flotante.
-
-Regenerar el video tras un render nuevo:
-
-```
-npm run video    # necesita ffmpeg
+```sh
+npm ci
+npm run dev
 ```
 
-La escena de Blender (`assets-src/selvatica.blend`, escenas "Scene" y "Mask") no está en el
-repositorio porque pesa más de 100 MB.
+Abre la dirección local que indique Vite. Para compilar la versión de producción, ejecuta `npm run build`. GitHub Pages usa el nombre del repositorio como ruta base desde el flujo existente en `.github/workflows/pages.yml`.
 
-## Accesibilidad y fallback
+El selector mantiene los formatos de 50 y 100 ml con sus precios en CLP. El carrito es una demostración y no procesa pagos. La galería también muestra el frasco de 30 ml.
 
-- Todo el texto, la navegación y el formulario son HTML real; las fotos tienen texto alternativo
-  y el 3D es `aria-hidden`.
-- Sin WebGL2 o con `prefers-reduced-motion`: versión estática (Three.js no se descarga).
-- Botón "Versión estática / inmersiva" en la cabecera; la elección se guarda en `localStorage`.
-- Si el GPU pierde el contexto, cae a la versión estática.
+## Recorrido del frasco
+
+La web usa `public/selvatica.mp4` y busca los fotogramas según la posición del scroll. El vídeo empaqueta el color arriba y la máscara abajo. Three.js compone el frasco y las partículas dentro del recuadro 16:9. `src/choreo.js` sincroniza la cámara de las partículas con la del render de Blender.
+
+El vídeo se carga al acercarse a la sección del frasco. Con movimiento reducido, sin WebGL2 o si falla el vídeo, se muestran las tres vistas fijas de `public/img/frasco-*.webp`. El botón de movimiento permite alternar entre imágenes y animación en navegadores compatibles.
+
+## Regenerar el vídeo desde Blender
+
+El ZIP incluye los modelos GLB y las secuencias de color y máscara de los fotogramas 0000 a 0299. El `.blend` original y su escena editable se guardan aparte.
+
+- Color a 1920 × 1080 y 30 fps en `assets-src/frames2/f_0000.webp` a `f_0299.webp`.
+- Máscara sincronizada con alfa en `assets-src/mask2/m_0000.png` a `m_0299.png`.
+- Con FFmpeg en el PATH, ejecuta `npm run video` para regenerar `public/selvatica.mp4`. Si cambias la animación, revisa los hitos de `src/immersive.js` y las tablas de cámara de `src/choreo.js`.
+- Sustituye también las tres vistas estáticas si cambia el modelo o su acabado.
