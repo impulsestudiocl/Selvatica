@@ -13,21 +13,30 @@ const FOV = 30;
 const DISTANCE = 10;
 
 function materials() {
-  const gold = new THREE.MeshPhysicalMaterial({ color: '#e3bd72', metalness: 1, roughness: 0.17, clearcoat: 0.5, clearcoatRoughness: 0.08 });
-  const brushed = new THREE.MeshPhysicalMaterial({ color: '#c9a35e', metalness: 1, roughness: 0.36 });
+  const gold = new THREE.MeshPhysicalMaterial({ color: '#e6c07a', metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.1 });
+  const brushed = new THREE.MeshPhysicalMaterial({ color: '#c9a35e', metalness: 1, roughness: 0.38 });
+  // Vidrio casi incoloro: refracta el líquido y el tubo, con algo de dispersión en los cantos.
   const glass = new THREE.MeshPhysicalMaterial({
-    color: '#f2fbef', metalness: 0, roughness: 0.02, transmission: 1, thickness: 0.6, ior: 1.5,
-    attenuationColor: new THREE.Color('#8fbf7a'), attenuationDistance: 1.1, specularIntensity: 0.65, envMapIntensity: 1.1,
+    color: '#ffffff', metalness: 0, roughness: 0, transmission: 1, thickness: 0.35, ior: 1.52, dispersion: 0.3,
+    attenuationColor: new THREE.Color('#dcebd3'), attenuationDistance: 3, specularIntensity: 1,
   });
-  const liquid = new THREE.MeshPhysicalMaterial({
-    color: '#1f3607', roughness: 0.25, metalness: 0, emissive: '#5b7d12', emissiveIntensity: 0.72,
-    clearcoat: 1, clearcoatRoughness: 0.1,
-  });
-  // El líquido es opaco para que el vidrio lo refracte; este brillo imita la luz que lo atraviesa:
-  // claro donde se mira de frente y más oscuro hacia los bordes.
+  // Líquido: opaco para que el vidrio lo refracte, pero su color sale del entorno visto *a través* de él
+  // (refracción n = 1,33) con absorción de Beer-Lambert: oliva claro de frente, verde profundo en los bordes.
+  const liquid = new THREE.MeshPhysicalMaterial({ color: '#020402', roughness: 0.05, metalness: 0, ior: 1.33, specularIntensity: 0.7, depthWrite: false });
   liquid.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance *= .04 + 1.3 * pow(abs(dot(normal, normalize(vViewPosition))), 3.5);`);
+    shader.uniforms.uAbsorb = { value: new THREE.Vector3(4.4, 1.7, 6) };
+    shader.uniforms.uScatter = { value: new THREE.Color('#3a5a0c') };
+    shader.uniforms.uGain = { value: 0.45 };
+    shader.fragmentShader = 'uniform vec3 uAbsorb;\nuniform vec3 uScatter;\nuniform float uGain;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #ifdef ENVMAP_TYPE_PMREM
+        vec3 eye = normalize( vViewPosition );
+        float facing = clamp( dot( normal, eye ), 0.0, 1.0 );
+        vec3 through = transformDirectionByInverseViewMatrix( refract( - eye, normal, 1.0 / 1.33 ), viewMatrix );
+        vec3 behind = textureLod( envMap, envMapRotation * through, roughnessToMip( 0.16 ) ).rgb;
+        behind = behind / ( 1.0 + behind ) * envMapIntensity; // los softboxes del HDR no queman el color
+        float path = mix( 1.5, 0.5, facing );
+        totalEmissiveRadiance += behind * exp( - uAbsorb * path ) * uGain + uScatter * envMapIntensity * facing * facing * 0.12;
+      #endif`);
   };
   // La etiqueta va en el pase transparente: así el vidrio no la refracta y no aparece duplicada.
   const label = gold.clone();
@@ -60,7 +69,6 @@ export async function createBottle(canvas, { pose, onProgress = () => {} }) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentRotation.y = -0.6;
   hdr.dispose();
   pmrem.dispose();
 
@@ -71,6 +79,15 @@ export async function createBottle(canvas, { pose, onProgress = () => {} }) {
   const size = box.getSize(new THREE.Vector3());
   model.position.sub(box.getCenter(new THREE.Vector3()));
   model.getObjectByName('label').position.z += 0.012; // sobre la cara del vidrio, no dentro
+  // Tubo del atomizador: del atomizador al fondo. Se dibuja después del líquido (que no escribe profundidad)
+  // para verse a través de él, y antes del vidrio, que lo refracta.
+  const tube = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.016, 0.016, 1.88, 12, 1, true),
+    new THREE.MeshPhysicalMaterial({ color: '#8fa585', roughness: 0.5, metalness: 0, side: THREE.DoubleSide }),
+  );
+  tube.position.set(0, 1.06, 0); // coordenadas del BottleRig: vidrio de 0 a 1,74, atomizador en 2,03
+  tube.renderOrder = 1;
+  model.add(tube);
   const cap = model.getObjectByName('cap');
   const capY = cap.position.y;
 
@@ -132,7 +149,7 @@ export async function createBottle(canvas, { pose, onProgress = () => {} }) {
     cap.position.y = capY + current.cap * size.y * 0.14;
     cap.rotation.y = current.cap * 0.9;
     scene.environmentIntensity = intro.light;
-    scene.environmentRotation.y = -0.6 + current.ry * 0.12;
+    scene.environmentRotation.y = 0.15 + current.ry * 0.12; // softboxes en los cantos, no en la cara
     motes.uniforms.uTime.value = t;
     renderer.render(scene, camera);
   }

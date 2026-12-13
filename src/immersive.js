@@ -38,7 +38,20 @@ export async function start(experience, signal, onContextLost) {
     onUpdate: update,
     onRefresh: update,
   });
+  // Pin en vez de position: sticky, que no funciona dentro del contenido suavizado (ScrollSmoother usa transform).
+  // scroll-margin-top lleva en CSS la distancia al borde superior: calc(var(--header) + var(--film-top)).
+  const offset = () => parseFloat(getComputedStyle(visual).scrollMarginTop) || 0;
+  const pin = ScrollTrigger.create({
+    trigger: visual,
+    start: () => `top top+=${offset()}`,
+    endTrigger: body,
+    end: () => `bottom top+=${offset() + visual.offsetHeight}`,
+    pin: true,
+    pinSpacing: false,
+    invalidateOnRefresh: true,
+  });
+  ScrollTrigger.refresh();
 
-  signal.addEventListener('abort', () => trigger.kill(), { once: true });
+  signal.addEventListener('abort', () => { trigger.kill(); pin.kill(); }, { once: true });
   update(trigger);
 }

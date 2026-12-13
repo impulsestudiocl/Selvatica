@@ -1,10 +1,11 @@
-// Coreografía del scroll: cargador, frasco 3D del primer acto, textos, imágenes y carruseles.
+// Coreografía del scroll: scroll suave, cargador, frasco 3D del primer acto, textos, imágenes y carruseles.
 // El <head> marca <html> con .motion (sin movimiento reducido) y .three (hay WebGL2).
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 const root = document.documentElement;
@@ -13,18 +14,25 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => gsap.utils.toArray(selector);
 const TAU = Math.PI * 2;
 
+// ScrollSmoother va antes que cualquier ScrollTrigger. data-speed en la campaña da el parallax.
+// En pantallas táctiles queda el scroll nativo (smoothTouch por defecto).
+const smoother = motion
+  ? ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: 1.25, effects: true })
+  : null;
+const goTo = (target, smooth = true) => (smoother ? smoother.scrollTo(target, smooth, 'top top') : target.scrollIntoView());
+
 // Poses del frasco: x e y en fracciones de media pantalla, s = alto del frasco / alto de pantalla.
 const POSES = {
   landscape: {
-    hero: { x: 0, y: -0.05, s: 0.64, rx: 0, ry: 0, rz: 0, cap: 0 },
-    manifesto: { x: 0.5, y: 0, s: 0.6, rx: 0.08, ry: -0.75, rz: -0.1, cap: 0 },
+    hero: { x: 0, y: 0.14, s: 0.54, rx: 0, ry: 0, rz: 0, cap: 0 },
+    manifesto: { x: 0.78, y: 0, s: 0.42, rx: 0.08, ry: -0.75, rz: -0.1, cap: 0 },
     salida: { x: 0.47, y: -0.03, s: 0.7, rx: 0, ry: TAU - 0.35, rz: 0.04, cap: 0 },
     corazon: { x: 0.47, y: -0.03, s: 0.7, rx: 0.1, ry: TAU + 1.3, rz: -0.06, cap: 0 },
     fondo: { x: 0.47, y: -0.08, s: 0.64, rx: -0.04, ry: 2 * TAU - 0.25, rz: 0.03, cap: 1 },
     salir: { x: 0.47, y: 1.5, s: 0.5, rx: -0.25, ry: 2 * TAU + 0.9, rz: 0.2, cap: 1.5 },
   },
   portrait: {
-    hero: { x: 0, y: -0.17, s: 0.44, rx: 0, ry: 0, rz: 0, cap: 0 },
+    hero: { x: 0, y: 0.02, s: 0.4, rx: 0, ry: 0, rz: 0, cap: 0 },
     manifesto: { x: 0.52, y: -0.6, s: 0.3, rx: 0.08, ry: -0.75, rz: -0.12, cap: 0 },
     salida: { x: 0.42, y: 0.36, s: 0.34, rx: 0, ry: TAU - 0.35, rz: 0.04, cap: 0 },
     corazon: { x: 0.42, y: 0.36, s: 0.34, rx: 0.1, ry: TAU + 1.3, rz: -0.06, cap: 0 },
@@ -32,11 +40,12 @@ const POSES = {
     salir: { x: 0.42, y: 1.5, s: 0.3, rx: -0.25, ry: 2 * TAU + 0.9, rz: 0.2, cap: 1.5 },
   },
 };
-const GLOW = { hero: '#1b3424', manifesto: '#172a1f', salida: '#34541d', corazon: '#3b2139', fondo: '#4b3414', salir: '#4b3414' };
+// Luz de estudio detrás del frasco: cambios de tono sobrios entre notas.
+const GLOW = { hero: '#17291f', manifesto: '#122119', salida: '#1d3320', corazon: '#251f27', fondo: '#2c2416', salir: '#2c2416' };
 function themes(portrait) {
   const place = portrait
-    ? { hero: [50, 62], manifesto: [76, 80], salida: [71, 32], corazon: [71, 32], fondo: [71, 32], salir: [71, 10] }
-    : { hero: [50, 54], manifesto: [74, 52], salida: [73, 52], corazon: [73, 52], fondo: [73, 52], salir: [73, 20] };
+    ? { hero: [50, 56], manifesto: [76, 80], salida: [71, 32], corazon: [71, 32], fondo: [71, 32], salir: [71, 10] }
+    : { hero: [50, 50], manifesto: [87, 52], salida: [73, 52], corazon: [73, 52], fondo: [73, 52], salir: [73, 20] };
   return Object.fromEntries(Object.entries(place).map(([name, [x, y]]) => [name, { '--glow': GLOW[name], '--gx': `${x}%`, '--gy': `${y}%` }]));
 }
 
@@ -65,6 +74,16 @@ const bottleReady = root.classList.contains('three')
     })
     .catch(dropThree)
   : Promise.resolve();
+
+// Los enlaces internos pasan por el smoother: el contenido está desplazado con transform.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  const target = link && link.hash.length > 1 && document.querySelector(link.hash);
+  if (!smoother || !target) return;
+  event.preventDefault();
+  goTo(target);
+  history.replaceState(null, '', link.hash);
+});
 
 // ---------- Cargador ----------
 
@@ -106,7 +125,8 @@ function leaveLoader() {
       root.classList.remove('is-loading');
       root.style.overflow = '';
       ScrollTrigger.refresh();
-      if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+      const target = location.hash.length > 1 && document.querySelector(location.hash);
+      if (target) goTo(target, false);
     },
   })
     .to('.loader__mark span', { yPercent: -110, duration: 0.8, ease: 'power3.in' })
@@ -120,7 +140,7 @@ function introBottle() {
   gsap.to(bottle.intro, { light: 1, duration: 2.4, ease: 'power2.inOut' });
 }
 
-// ---------- Siempre: cabecera y navegación ----------
+// ---------- Siempre: cabecera ----------
 
 const header = $('.top');
 const menu = $('#site-menu');
@@ -140,7 +160,7 @@ ScrollTrigger.create({
 
 function words(selector) {
   const split = SplitText.create(selector, { type: 'words' });
-  gsap.fromTo(split.words, { opacity: 0.13 }, {
+  gsap.fromTo(split.words, { opacity: 0.16 }, {
     opacity: 1, stagger: 0.1, ease: 'none',
     scrollTrigger: { trigger: selector, start: 'top 78%', end: 'bottom 48%', scrub: true },
   });
@@ -157,18 +177,18 @@ function reveals(scope) {
     });
   });
   scope.querySelectorAll('[data-reveal]').forEach((element) => {
-    gsap.from(element, { y: 44, autoAlpha: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: element, start: 'top 90%', once: true } });
+    gsap.from(element, { y: 36, autoAlpha: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: element, start: 'top 90%', once: true } });
   });
 }
 
 function hero(title) {
-  gsap.timeline({ scrollTrigger: { trigger: '#origen', start: 'top top', end: 'bottom top', scrub: 0.5, invalidateOnRefresh: true } })
+  gsap.timeline({ scrollTrigger: { trigger: '#origen', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } })
     .to(title.chars, {
-      x: (index, element, all) => (index - (all.length - 1) / 2) * innerWidth * 0.045,
+      x: (index, element, all) => (index - (all.length - 1) / 2) * innerWidth * 0.03,
       ease: 'power1.in',
     }, 0)
-    .to('.hero__title', { yPercent: -14, autoAlpha: 0, ease: 'power1.in' }, 0)
-    .to('.hero__top, .hero__bottom', { y: -90, autoAlpha: 0, ease: 'none' }, 0);
+    .to('.hero__title', { yPercent: -18, autoAlpha: 0, ease: 'power1.in' }, 0)
+    .to('.hero__bottom', { y: -70, autoAlpha: 0, ease: 'none' }, 0);
 }
 
 // Frasco y fondo: cada tramo del scroll interpola entre dos poses.
@@ -204,7 +224,7 @@ function bottleScenes(portrait) {
       .set(next, { autoAlpha: 1 }, at + 0.45)
       .fromTo(next.querySelector('.note__name span'), { yPercent: 115 }, { yPercent: 0, duration: 0.6, immediateRender: false }, at + 0.45)
       .fromTo(parts(next), { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.45, immediateRender: false }, at + 0.55)
-      .to(labels[index], { opacity: 0.62, duration: 0.3 }, at + 0.4)
+      .to(labels[index], { opacity: 0.72, duration: 0.3 }, at + 0.4)
       .to(labels[index + 1], { opacity: 1, duration: 0.3 }, at + 0.4);
     between(pyramid, from, to, at, 1);
   });
@@ -215,12 +235,10 @@ function bottleScenes(portrait) {
 }
 
 function campaign() {
-  gsap.fromTo('.campaign__ticker', { xPercent: 0 }, { xPercent: -35, ease: 'none', scrollTrigger: { trigger: '#campana', start: 'top bottom', end: 'bottom top', scrub: true } });
   $$('.shot').forEach((shot) => {
     gsap.timeline({ scrollTrigger: { trigger: shot, start: 'top 88%', once: true } })
       .from(shot, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' })
-      .from(shot.querySelector('img'), { scale: 1.4, duration: 2, ease: 'expo.out' }, 0.25);
-    gsap.to(shot, { yPercent: Number(shot.dataset.speed), ease: 'none', scrollTrigger: { trigger: shot, start: 'top bottom', end: 'bottom top', scrub: true } });
+      .from(shot.querySelector('img'), { scale: 1.35, duration: 2, ease: 'expo.out' }, 0.25);
   });
 }
 
@@ -231,9 +249,9 @@ function sillage() {
     if (!value.hasAttribute('aria-label')) value.setAttribute('aria-label', value.textContent.replace(/\s+/g, ' '));
   });
   const timeline = gsap.timeline({ scrollTrigger: { trigger: '#estela', start: 'top top', end: '+=130%', pin: true, scrub: true, anticipatePin: 1 } })
-    .fromTo('.sillage__media', { clipPath: 'inset(17% 26% 17% 26%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' })
+    .fromTo('.sillage__media', { clipPath: 'inset(17% 30% 17% 30%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' })
     .fromTo('.sillage__media img', { scale: 1.4 }, { scale: 1, duration: 1, ease: 'power2.inOut' }, 0)
-    .from('.sillage h2, .sillage__copy p, .stats > div', { autoAlpha: 0, y: 60, stagger: 0.08, duration: 0.5, ease: 'power3.out' }, 0.62);
+    .from('.sillage h2, .sillage__inner > p, .stats > div', { autoAlpha: 0, y: 50, stagger: 0.08, duration: 0.5, ease: 'power3.out' }, 0.62);
   counters.forEach((counter) => {
     counter.dataset.count ||= counter.textContent;
     const end = Number(counter.dataset.count);
@@ -248,16 +266,12 @@ function formats() {
   const distance = () => track.scrollWidth - innerWidth;
   const slide = gsap.to(track, {
     x: () => -distance(), ease: 'none',
-    scrollTrigger: { trigger: '#formatos', start: 'top top', end: () => `+=${distance() + innerHeight * 0.6}`, pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: '#formatos', start: 'top top', end: () => `+=${distance() + innerHeight * 0.6}`, pin: true, scrub: true, anticipatePin: 1, invalidateOnRefresh: true },
   });
   $$('.format').forEach((card) => {
     gsap.fromTo(card.querySelector('img'), { xPercent: -7 }, {
       xPercent: 7, ease: 'none',
       scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true },
-    });
-    gsap.from(card.querySelector('.format__size'), {
-      yPercent: 30, autoAlpha: 0, duration: 1.2, ease: 'expo.out',
-      scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left 80%', once: true },
     });
   });
 }
@@ -268,15 +282,15 @@ function purchase() {
     .from('#buy-image', { scale: 1.3, duration: 2, ease: 'expo.out' }, 0.2);
 }
 
+// Fuera de matchMedia: el ticker y las divisiones no deben duplicarse al cambiar de tamaño.
 function footer() {
-  // Fuera de matchMedia: el ticker y la división no deben duplicarse al cambiar de tamaño.
   const giant = SplitText.create('.foot__giant', { type: 'chars', tag: 'span' });
   gsap.from(giant.chars, { yPercent: 100, duration: 1.4, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: '.foot', start: 'top 75%', once: true, refreshPriority: -1 } });
 
-  const marquee = gsap.to('.marquee__track', { xPercent: -50, duration: 45, ease: 'none', repeat: -1 });
+  const marquee = gsap.to('.marquee__track', { xPercent: -50, duration: 55, ease: 'none', repeat: -1 });
   let boost = 0;
   let speed = 1;
-  ScrollTrigger.create({ start: 0, end: 'max', refreshPriority: -1, onUpdate: (self) => { boost = Math.min(Math.abs(self.getVelocity()) / 250, 6); } });
+  ScrollTrigger.create({ start: 0, end: 'max', refreshPriority: -1, onUpdate: (self) => { boost = Math.min(Math.abs(self.getVelocity()) / 300, 5); } });
   gsap.ticker.add(() => {
     speed += (1 + boost - speed) * 0.08;
     boost *= 0.92;
@@ -285,21 +299,7 @@ function footer() {
 }
 
 function chrome() {
-  gsap.to('.progress span', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3, refreshPriority: -1 } });
-
-  const number = $('.chapter__num');
-  const label = $('.chapter__label');
-  $$('[data-chapter]').forEach((section, index) => {
-    ScrollTrigger.create({
-      trigger: section, start: 'top 50%', end: 'bottom 50%', refreshPriority: -1,
-      onToggle(self) {
-        if (!self.isActive) return;
-        number.textContent = String(index + 1).padStart(2, '0');
-        label.textContent = section.dataset.chapter;
-        gsap.fromTo([number, label], { yPercent: 70, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.05, ease: 'expo.out', overwrite: true });
-      },
-    });
-  });
+  gsap.to('.progress span', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, refreshPriority: -1 } });
 
   $$('#site-menu a').forEach((link) => {
     ScrollTrigger.create({
@@ -312,28 +312,14 @@ function chrome() {
     trigger: '.act--bottle', start: 'top bottom', endTrigger: '#campana', end: 'top top', refreshPriority: -1,
     onToggle(self) { actActive = self.isActive; syncBottle(); },
   });
-
-  if (matchMedia('(pointer: fine)').matches) {
-    $$('.magnetic').forEach((element) => {
-      const x = gsap.quickTo(element, 'x', { duration: 0.6, ease: 'power3.out' });
-      const y = gsap.quickTo(element, 'y', { duration: 0.6, ease: 'power3.out' });
-      element.addEventListener('pointermove', (event) => {
-        const box = element.getBoundingClientRect();
-        x((event.clientX - box.left - box.width / 2) * 0.3);
-        y((event.clientY - box.top - box.height / 2) * 0.4);
-      });
-      element.addEventListener('pointerleave', () => { x(0); y(0); });
-    });
-    addEventListener('pointermove', (event) => {
-      gsap.to(backdrop, { '--mx': `${event.clientX / innerWidth * 100}%`, '--my': `${event.clientY / innerHeight * 100}%`, duration: 1.4, overwrite: 'auto' });
-    }, { passive: true });
-  }
+  // El canvas vive dentro del contenido suavizado (para quedar entre el título y los textos) y se fija con un pin.
+  ScrollTrigger.create({ trigger: '.act--bottle', start: 'top top', endTrigger: '#campana', end: 'top top', pin: '#bottle', pinSpacing: false, refreshPriority: -1 });
 }
 
 function intro(title) {
   const timeline = gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .from(title.chars, { autoAlpha: 0, yPercent: 35, filter: 'blur(18px)', duration: 2, stagger: { each: 0.07, from: 'center' } }, 0.25)
-    .from('.hero__top > *, .hero__bottom > *', { y: 34, autoAlpha: 0, duration: 1.4, stagger: 0.08 }, 0.9)
+    .from(title.chars, { autoAlpha: 0, yPercent: 40, filter: 'blur(16px)', duration: 2, stagger: { each: 0.07, from: 'center' } }, 0.25)
+    .from('.hero__bottom > *', { y: 30, autoAlpha: 0, duration: 1.4, stagger: 0.09 }, 0.9)
     .from(header, { yPercent: -100, duration: 1.4, clearProps: 'transform' }, 1);
   timeline.pause();
   return timeline;
