@@ -1,5 +1,5 @@
 // Coreografía del scroll: scroll suave, cargador, frasco 3D del primer acto, textos, imágenes y carruseles.
-// El <head> marca <html> con .motion (sin movimiento reducido) y .three (hay WebGL2).
+// El <head> marca <html> con .motion y .three (frasco animado) cuando no hay movimiento reducido.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
@@ -57,7 +57,7 @@ const load = { real: root.classList.contains('three') ? 0 : 1, shown: 0 };
 
 const syncBottle = () => bottle && (actActive ? bottle.start() : bottle.stop());
 function dropThree(error) {
-  if (error) console.warn('Frasco 3D no disponible, se muestran fotografías.', error);
+  if (error) console.warn('Frasco animado no disponible, se muestran fotografías.', error);
   root.classList.remove('three');
   bottle?.dispose();
   bottle = null;
@@ -69,7 +69,6 @@ const bottleReady = root.classList.contains('three')
     .then(({ createBottle }) => createBottle($('#bottle'), { pose, onProgress: (value) => { load.real = value; } }))
     .then((created) => {
       bottle = created;
-      $('#bottle').addEventListener('webglcontextlost', () => dropThree(), { once: true });
       syncBottle();
     })
     .catch(dropThree)

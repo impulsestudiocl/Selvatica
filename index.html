@@ -11,13 +11,12 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>
-    // Antes de pintar: decide si hay animación y frasco 3D, para no mostrar estados intermedios.
+    // Antes de pintar: decide si hay animación y frasco animado, para no mostrar estados intermedios.
     (function () {
       var root = document.documentElement;
       root.classList.add('js');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      root.classList.add('motion', 'is-loading');
-      if (window.WebGL2RenderingContext) root.classList.add('three');
+      root.classList.add('motion', 'is-loading', 'three');
     })();
   </script>
   <link rel="stylesheet" href="/src/style.css" />
