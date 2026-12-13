@@ -89,6 +89,20 @@ export async function start() {
       .fromTo(fr.querySelector('.reveal-frame'), { clipPath: 'inset(24% 36% 24% 36%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6 }, 0)
       .fromTo(fr.querySelector('img'), { scale: 1.35 }, { scale: 1.02, duration: 0.8 }, 0)
       .from(fr.querySelectorAll('.ed-label, .notes > div'), { opacity: 0, y: 30, duration: 0.12, stagger: 0.08 }, 0.5);
+    // Formatos: la fila avanza con el scroll; la tarjeta centrada crece y se aclara, las demás quedan atrás
+    const sizes = document.querySelector('.ed--sizes');
+    const track = sizes.querySelector('.size-track'), cards = [...track.children];
+    const centerX = (el) => el.offsetLeft + el.offsetWidth / 2;
+    const focus = () => cards.forEach((c) => {
+      const r = c.getBoundingClientRect();
+      const d = Math.min(1, Math.abs(r.left + r.width / 2 - innerWidth / 2) / (innerWidth * 0.45));
+      gsap.set(c, { scale: 1 - d * 0.14, opacity: 1 - d * 0.6 });
+    });
+    gsap.fromTo(track, { x: () => innerWidth / 2 - centerX(cards[0]) }, {
+      x: () => innerWidth / 2 - centerX(cards[cards.length - 1]), ease: 'none', onUpdate: focus,
+      scrollTrigger: { trigger: sizes, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: focus },
+    });
+
     // Estela: la imagen sube desde abajo
     gsap.utils.toArray('.ed--split .reveal-frame').forEach((f) => {
       gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: f, start: 'top 95%', end: 'center 50%', scrub: 1 } })

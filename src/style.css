@@ -278,3 +278,21 @@ html { background: var(--bg); }
 .is-immersive .step--hero .big { font-size: clamp(2.4rem, 7vw, 7.5rem); }
 .step--hero .big { margin-top: 54vh; }
 .step--hero .kick { margin-top: 1rem; }
+
+/* Formatos: carrusel fijo, el scroll lo recorre del frasco más chico al más grande */
+.ed--sizes { padding: 0; height: 320vh; }
+.ed--sizes .pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.ed--sizes .ed-label { position: absolute; top: 13vh; left: 0; right: 0; margin: 0; }
+.size-track { display: flex; gap: clamp(1rem, 3vw, 3rem); margin: 0; padding: 0; list-style: none; width: max-content; will-change: transform; }
+.size-card { position: relative; height: 68vh; aspect-ratio: 474 / 1086; overflow: hidden; transform-origin: center; }
+.size-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.size-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(2,12,7,.55), transparent 38%); }
+.size-card__txt { position: absolute; top: 9%; left: 0; right: 0; z-index: 1; margin: 0; max-width: none; text-align: center; display: grid; gap: .7rem; }
+.size-card__txt span { font: 500 .6rem/1 var(--sans); letter-spacing: .38em; text-transform: uppercase; color: var(--ink); }
+.size-card__txt .size-card__brand { color: var(--mint); }
+.size-card__txt strong { font: 300 clamp(1.4rem, 2.4vw, 2.2rem)/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: #fff; }
+.is-static .ed--sizes { height: auto; padding: 18vh 0; }
+.is-static .ed--sizes .pin { position: relative; height: auto; gap: 3rem; }
+.is-static .ed--sizes .ed-label { position: static; }
+.is-static .size-track { width: auto; justify-content: center; flex-wrap: wrap; }
+@media (max-width: 760px) { .size-card { height: 62vh; } }
