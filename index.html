@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Selvática — Eau de Parfum | Una selva embotellada</title>
+  <meta name="description" content="Selvática, eau de parfum de nicho: hoja de higuera, cardamomo verde, orquídea nocturna y musgo húmedo. Compra online 50 ml y 100 ml con envío a todo Chile." />
+  <meta property="og:title" content="Selvática — Eau de Parfum" />
+  <meta property="og:description" content="Una selva embotellada. Descúbrela pieza por pieza." />
+  <meta name="theme-color" content="#020c07" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <!-- Decide modo antes del primer pintado: sin WebGL, reduced-motion o elección del usuario => estático -->
+  <script>
+    (function () {
+      var d = document.documentElement, pref = null;
+      try { pref = localStorage.getItem('selvatica-mode'); } catch (e) {}
+      var gl = false;
+      try { var c = document.createElement('canvas'); gl = !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) {}
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var immersive = gl && (pref ? pref === 'immersive' : !reduce);
+      d.classList.add(immersive ? 'is-immersive' : 'is-static');
+      if (!gl) d.classList.add('no-webgl');
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Selvática Eau de Parfum",
+    "description": "Fragancia verde amaderada: hoja de higuera, cardamomo, orquídea nocturna, vetiver y musgo.",
+    "brand": { "@type": "Brand", "name": "Selvática" },
+    "offers": [
+      { "@type": "Offer", "name": "50 ml", "price": "89990", "priceCurrency": "CLP", "availability": "https://schema.org/InStock" },
+      { "@type": "Offer", "name": "100 ml", "price": "129990", "priceCurrency": "CLP", "availability": "https://schema.org/InStock" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#comprar">Saltar a comprar</a>
+
+  <header class="top">
+    <a class="logo" href="#origen" aria-label="Selvática, volver al inicio">Selvática</a>
+    <nav aria-label="Recorrido">
+      <ol>
+        <li><a href="#origen">Origen</a></li>
+        <li><a href="#campana">Campaña</a></li>
+        <li><a href="#anatomia">Anatomía</a></li>
+        <li><a href="#apertura">Apertura</a></li>
+        <li><a href="#esencia">Esencia</a></li>
+        <li><a href="#comprar">Comprar</a></li>
+      </ol>
+    </nav>
+    <button class="mode" type="button" id="mode-toggle" aria-pressed="false">Versión estática</button>
+  </header>
+
+  <!-- El mundo 3D vive detrás del texto; es decorativo, todo el contenido está en HTML -->
+  <div class="stage" aria-hidden="true">
+    <div class="veil"></div>
+  </div>
+  <!-- Capa delantera: el frasco recortado y el polvo pasan por encima de los titulares -->
+  <canvas id="world" class="front" aria-hidden="true"></canvas>
+
+  <!-- Render de Blender (Cycles) para la versión estática; decorativo -->
+  <img class="static-bottle" src="/static-hero-jungle.webp" alt="" width="1920" height="1080" decoding="async" />
+
+  <main id="story">
+    <section class="step step--hero" id="origen" aria-labelledby="t-origen" data-step="0">
+      <figure class="hero-frame">
+        <img src="/img/campana-mano.webp" width="1220" height="1289" fetchpriority="high"
+             alt="Mujer con vestido de satén verde apoya los dedos sobre la tapa dorada del frasco Selvática, sobre mármol verde." />
+      </figure>
+      <h1 id="t-origen" class="big">Selvática</h1>
+      <p class="kick">Eau de parfum</p>
+      <p class="hint" aria-hidden="true"><span></span> Desliza</p>
+    </section>
+
+    <section class="ed ed--intro" id="campana" aria-labelledby="t-campana">
+      <h2 id="t-campana" class="ed-title">Una selva embotellada</h2>
+      <p class="ed-text">Húmeda, verde, viva. Un perfume que se acerca despacio y se queda en la piel como la sombra de un árbol en pleno día.</p>
+    </section>
+
+    <section class="ed ed--frame" aria-labelledby="t-notas">
+      <div class="pin">
+      <figure class="reveal-frame">
+        <img src="/img/campana-retrato.webp" width="1220" height="1289" loading="lazy"
+             alt="El frasco Selvática en primer plano sobre mármol; detrás, desenfocada, una mujer de vestido verde con los ojos cerrados." />
+      </figure>
+      <div class="ed-notes">
+        <h2 id="t-notas" class="ed-label">La fórmula</h2>
+        <dl class="notes">
+          <div><dt>Salida</dt><dd>Hoja de higuera, cardamomo verde, lima kaffir</dd></div>
+          <div><dt>Corazón</dt><dd>Orquídea nocturna, helecho, pimienta rosa</dd></div>
+          <div><dt>Fondo</dt><dd>Vetiver, musgo húmedo, haba tonka</dd></div>
+        </dl>
+      </div>
+      </div>
+    </section>
+
+    <section class="ed ed--split" aria-labelledby="t-estela">
+      <div class="ed-copy">
+        <h2 id="t-estela" class="ed-title">La estela</h2>
+        <p class="ed-text">Concentración del 20 %. Ocho a diez horas en piel. Deja a su paso un rastro verde, profundo y cálido.</p>
+      </div>
+      <figure class="reveal-frame reveal-frame--tall">
+        <img src="/img/campana-paso.webp" width="1220" height="1289" loading="lazy"
+             alt="El frasco Selvática sobre mármol verde mientras pasa una mujer con sandalias doradas y una tela de satén verde en movimiento." />
+      </figure>
+    </section>
+
+    <section class="ed ed--objeto" id="objeto" aria-labelledby="t-objeto">
+      <h2 id="t-objeto" class="ed-title">El frasco</h2>
+      <p class="ed-text">Cristal esmeralda tallado a mano, collar de latón cepillado y una hoja de helecho en oro. Baja y míralo de cerca.</p>
+    </section>
+
+    <section class="step step--right" id="anatomia" aria-labelledby="t-anatomia" style="--len: 6200vh" data-step="1">
+      <div class="step__inner">
+        <h2 id="t-anatomia"><span class="big">Rodéalo</span> <span class="sub">Cada ángulo guarda una capa de la selva</span></h2>
+        <div class="aside">
+        <p>Cristal esmeralda tallado a mano y collar de latón cepillado. La luz de la selva lo atraviesa distinto desde cada lado.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="apertura" aria-labelledby="t-apertura" style="--len: 5600vh" data-step="2">
+      <div class="step__inner">
+        <h2 id="t-apertura"><span class="big">Se eleva</span> <span class="sub">se abre, y el aire cambia</span></h2>
+        <p class="aside">La tapa de latón dorado se levanta. Lo primero es verde y fresco; después llega la tierra mojada.</p>
+      </div>
+    </section>
+
+    <section class="step" id="esencia" aria-labelledby="t-esencia" style="--len: 7000vh" data-step="3">
+      <div class="step__inner">
+        <h2 id="t-esencia"><span class="big">Una nube</span> <span class="sub">que se queda contigo</span></h2>
+        <p class="aside">Concentración del 20 %. Ocho a diez horas en piel. Una estela que se siente como entrar a la sombra.</p>
+      </div>
+    </section>
+
+    <section class="step step--buy" id="comprar" aria-labelledby="t-comprar" style="--len: 220vh" data-step="4">
+      <div class="step__inner">
+        <h2 id="t-comprar">Lleva la selva contigo</h2>
+        <form class="buy" id="buy-form">
+          <fieldset>
+            <legend>Elige tamaño</legend>
+            <label class="size"><input type="radio" name="size" value="50" checked /> <span>50 ml</span> <strong>$89.990</strong></label>
+            <label class="size"><input type="radio" name="size" value="100" /> <span>100 ml</span> <strong>$129.990</strong></label>
+          </fieldset>
+          <button class="cta" type="submit">Comprar ahora</button>
+          <p class="small">Envío gratis a todo Chile · Muestra de 2 ml incluida · Cambios en 30 días</p>
+          <p class="status" id="buy-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="small">¿Regalo corporativo o pedido por volumen? <a href="mailto:hola@selvatica.cl?subject=Cotizaci%C3%B3n%20Selv%C3%A1tica">Escríbenos para cotizar</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Selvática. Hecho en Chile.</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

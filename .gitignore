@@ -1,0 +1,13 @@
+node_modules
+dist
+.impeccable
+# Escena de Blender: >100 MB, límite de GitHub
+assets-src/*.blend
+assets-src/*.blend1
+# Intermedios obsoletos (versión selva / interpolada)
+assets-src/frames/
+assets-src/mask/
+assets-src/selvatica30.mp4
+assets-src/selvatica120.mp4
+assets-src/view.png
+assets-src/studio_test_*.webp
