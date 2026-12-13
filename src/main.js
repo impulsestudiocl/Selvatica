@@ -1,3 +1,5 @@
+import './story.js';
+
 const menu = document.getElementById('site-menu');
 const menuToggle = document.getElementById('menu-toggle');
 const mobile = matchMedia('(max-width: 760px)');
@@ -31,6 +33,7 @@ document.addEventListener('keydown', (event) => {
 mobile.addEventListener('change', updateMenu);
 updateMenu();
 
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const form = document.getElementById('buy-form');
 const buyImage = document.getElementById('buy-image');
 const buyStatus = document.getElementById('buy-status');
@@ -38,8 +41,12 @@ const buyStatus = document.getElementById('buy-status');
 function updateFormat() {
   const size = form.elements.size.value;
   const image = document.querySelector(`[data-format-image="${size}"]`);
+  const changed = buyImage.src !== image.src;
   buyImage.src = image.src;
   buyImage.alt = image.alt;
+  if (changed && !motionPreference.matches) {
+    buyImage.animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2, .7, .1, 1)' });
+  }
   buyStatus.textContent = 'Carrito de demostración';
 }
 
@@ -59,7 +66,6 @@ updateFormat();
 const toggle = document.getElementById('mode-toggle');
 const motionStatus = document.getElementById('motion-status');
 const experience = document.getElementById('objeto');
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const modeKey = 'selvatica-mode';
 let enabled = true;
 let nearExperience = false;

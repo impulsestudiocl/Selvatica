@@ -7,9 +7,21 @@
   <meta name="description" content="Descubre Selvática, un eau de parfum verde y amaderado con hoja de higuera, orquídea nocturna y musgo húmedo." />
   <meta property="og:title" content="Selvática — Eau de Parfum" />
   <meta property="og:description" content="Un perfume verde y amaderado, inspirado en la selva después de la luz." />
-  <meta name="theme-color" content="#0b100e" />
+  <meta name="theme-color" content="#070b09" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/cormorant-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    // Antes de pintar: decide si hay animación y frasco 3D, para no mostrar estados intermedios.
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      root.classList.add('motion', 'is-loading');
+      if (window.WebGL2RenderingContext) root.classList.add('three');
+    })();
+  </script>
   <link rel="stylesheet" href="/src/style.css" />
   <script type="application/ld+json">
   {
@@ -26,161 +38,248 @@
   </script>
 </head>
 <body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <p class="loader__mark"><span>Selvática</span></p>
+      <p class="loader__count"><span id="loader-count">0</span></p>
+    </div>
+    <div class="loader__line"><span></span></div>
+  </div>
+
   <a class="skip" href="#story">Saltar al contenido</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <div class="backdrop" aria-hidden="true"></div>
+  <canvas id="bottle" class="bottle" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
   <header class="top">
     <div class="top__inner">
       <a class="wordmark" href="#origen" aria-label="Selvática, volver al inicio">Selvática</a>
       <nav id="site-menu" aria-label="Navegación principal">
-        <a href="#campana">La fragancia</a>
+        <a href="#fragancia">La fragancia</a>
+        <a href="#campana">La campaña</a>
         <a href="#objeto">El frasco</a>
         <a href="#formatos">Formatos</a>
       </nav>
-      <a class="top__buy" href="#comprar">Comprar</a>
+      <a class="top__buy magnetic" href="#comprar">Comprar</a>
       <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false" hidden>Menú</button>
     </div>
   </header>
 
+  <p class="chapter" aria-hidden="true"><span class="chapter__num">01</span><span class="chapter__label">Origen</span></p>
+
   <main id="story" tabindex="-1">
-    <section class="hero" id="origen" aria-labelledby="t-origen">
-      <picture class="hero__image">
-        <img src="/img/hero-noche.webp" srcset="/img/hero-noche-640.webp 640w, /img/hero-noche.webp 1220w"
-             sizes="(max-width: 760px) 100vw, 66vw" width="1220" height="1289" fetchpriority="high"
+    <div class="act act--bottle">
+      <section class="hero" id="origen" data-chapter="Origen" aria-labelledby="t-origen">
+        <img class="hero__fallback" src="/img/hero-noche.webp" srcset="/img/hero-noche-640.webp 640w, /img/hero-noche.webp 1220w"
+             sizes="(max-width: 760px) 100vw, 60vw" width="1220" height="1289" loading="lazy" decoding="async"
              alt="Una mujer con vestido de satén verde posa la mano sobre el frasco Selvática." />
-      </picture>
-      <div class="hero__inner shell">
-        <div class="hero__copy">
-          <p class="eyebrow">Eau de parfum</p>
-          <h1 id="t-origen">Selvática<span>.</span></h1>
-          <p class="hero__line">La selva, después de la luz.</p>
-          <a class="button button--outline" href="#campana">Descubrir la fragancia <span aria-hidden="true">↓</span></a>
+        <h1 class="hero__title" id="t-origen"><span class="hero__word">Selvática<span class="hero__dot">.</span></span></h1>
+        <div class="hero__top shell">
+          <p class="eyebrow">Eau de parfum · 20 %</p>
+          <p class="hero__tag">Hoja de higuera<br />Orquídea nocturna<br />Musgo húmedo</p>
         </div>
-      </div>
-    </section>
+        <div class="hero__bottom shell">
+          <p class="hero__line">La selva, <em>después de la luz.</em></p>
+          <a class="button button--outline magnetic" href="#fragancia">Descubrir la fragancia <span aria-hidden="true">↓</span></a>
+          <p class="scroll-cue" aria-hidden="true">Desliza <span></span></p>
+        </div>
+      </section>
 
-    <section class="formula shell" id="campana" aria-labelledby="t-campana">
-      <figure class="formula__image">
-        <img src="/img/campana-retrato.webp" width="1220" height="1289" loading="lazy" decoding="async"
-             alt="El frasco de cristal verde junto a una figura desenfocada sobre mármol." />
-      </figure>
-      <div class="formula__copy">
-        <p class="eyebrow">El perfil olfativo</p>
-        <h2 id="t-campana">Una selva<br /> embotellada.</h2>
-        <p class="lead">La frescura de la hoja de higuera abre paso a la orquídea nocturna. En la piel quedan el vetiver y el musgo húmedo.</p>
-        <dl class="notes">
-          <div><dt>Salida</dt><dd>Hoja de higuera, cardamomo verde y lima kaffir</dd></div>
-          <div><dt>Corazón</dt><dd>Orquídea nocturna, helecho y pimienta rosa</dd></div>
-          <div><dt>Fondo</dt><dd>Vetiver, musgo húmedo y haba tonka</dd></div>
-        </dl>
-      </div>
-    </section>
+      <section class="manifesto" id="manifiesto" data-chapter="Manifiesto" aria-labelledby="t-manifiesto">
+        <div class="shell manifesto__inner">
+          <h2 class="eyebrow" id="t-manifiesto">Manifiesto</h2>
+          <p class="manifesto__text" data-words>Hay una hora en que la selva cambia de piel. La luz se retira, el aire se vuelve verde y denso, y cada hoja empieza a perfumar.</p>
+          <p class="manifesto__sign" data-reveal>Selvática embotella ese instante.</p>
+        </div>
+      </section>
 
-    <section class="sillage" aria-labelledby="t-estela">
-      <img src="/img/campana-paso.webp" width="1220" height="1289" loading="lazy" decoding="async"
-           alt="El frasco sobre mármol verde junto a un vestido de satén en movimiento." />
-      <div class="sillage__inner shell">
-        <div>
-          <h2 id="t-estela">La estela.</h2>
-          <p>Verde, profunda y cálida. Una concentración del 20 % que permanece de ocho a diez horas en la piel.</p>
+      <section class="pyramid" id="fragancia" data-chapter="La fragancia" aria-labelledby="t-fragancia">
+        <div class="pyramid__inner shell">
+          <header class="pyramid__head">
+            <p class="eyebrow">El perfil olfativo</p>
+            <h2 id="t-fragancia" data-split>Una selva embotellada.</h2>
+          </header>
+          <ol class="pyramid__steps">
+            <li class="note">
+              <p class="note__index"><span>01</span> / 03 · Al aplicar</p>
+              <h3 class="note__name"><span>Salida</span></h3>
+              <p class="note__list">Hoja de higuera · Cardamomo verde · Lima kaffir</p>
+              <p class="note__text">El primer aliento: verde, chispeante y apenas cítrico.</p>
+            </li>
+            <li class="note">
+              <p class="note__index"><span>02</span> / 03 · Tras la primera hora</p>
+              <h3 class="note__name"><span>Corazón</span></h3>
+              <p class="note__list">Orquídea nocturna · Helecho · Pimienta rosa</p>
+              <p class="note__text">Una flor que solo abre de noche, envuelta en helecho húmedo.</p>
+            </li>
+            <li class="note">
+              <p class="note__index"><span>03</span> / 03 · Hasta diez horas</p>
+              <h3 class="note__name"><span>Fondo</span></h3>
+              <p class="note__list">Vetiver · Musgo húmedo · Haba tonka</p>
+              <p class="note__text">Lo que queda en la piel: madera, tierra mojada y un calor dulce.</p>
+            </li>
+          </ol>
+          <div class="pyramid__rail" aria-hidden="true">
+            <span class="pyramid__fill"></span>
+            <span class="pyramid__label">Salida</span>
+            <span class="pyramid__label">Corazón</span>
+            <span class="pyramid__label">Fondo</span>
+          </div>
+          <img class="pyramid__fallback" src="/img/campana-retrato.webp" width="1220" height="1289" loading="lazy" decoding="async"
+               alt="El frasco de cristal verde junto a una figura desenfocada sobre mármol." />
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="experience shell" id="objeto" aria-labelledby="t-objeto">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">El frasco</p>
-          <h2 id="t-objeto">Selvática de cerca.</h2>
+    <div class="act act--light">
+      <section class="campaign" id="campana" data-chapter="La campaña" aria-labelledby="t-campana">
+        <p class="campaign__ticker" aria-hidden="true">La selva, después de la luz — La selva, después de la luz — </p>
+        <div class="shell campaign__grid">
+          <header class="campaign__head">
+            <h2 id="t-campana" data-split>Satén verde, cristal esmeralda y <em>oro cepillado.</em></h2>
+          </header>
+          <figure class="shot shot--a" data-speed="-12">
+            <img src="/img/hero-noche.webp" srcset="/img/hero-noche-640.webp 640w, /img/hero-noche.webp 1220w" sizes="(max-width: 760px) 90vw, 40vw"
+                 width="1220" height="1289" loading="lazy" decoding="async" alt="Una mujer con vestido de satén verde posa la mano sobre el frasco Selvática." />
+          </figure>
+          <figure class="shot shot--b" data-speed="10">
+            <img src="/img/campana-retrato.webp" width="1220" height="1289" loading="lazy" decoding="async"
+                 alt="El frasco de cristal verde junto a una figura desenfocada sobre mármol." />
+          </figure>
+          <figure class="shot shot--c" data-speed="-22">
+            <img src="/img/campana-mano.webp" width="1220" height="1289" loading="lazy" decoding="async"
+                 alt="Una mujer con vestido de satén verde apoya el brazo junto al frasco Selvática." />
+          </figure>
+          <p class="campaign__caption" data-reveal>Un frasco pensado para la luz baja: el relieve del vidrio esmeralda la atrapa y la devuelve en destellos.</p>
         </div>
-        <div class="motion">
-          <button class="motion__button" id="mode-toggle" type="button" aria-pressed="false" hidden>
-            <span class="motion__dot" aria-hidden="true"></span> Movimiento del frasco
-          </button>
-          <p class="sr" id="motion-status" role="status"></p>
-        </div>
-      </div>
-      <div class="experience__body">
-        <div id="frasco-film" class="experience__visual" aria-hidden="true">
-          <div class="stage"></div>
-          <canvas id="world"></canvas>
-        </div>
-        <div class="experience__steps">
-          <article class="experience__step" id="anatomia">
-            <img class="chapter-still" src="/img/frasco-orbita.webp" width="1152" height="648" loading="lazy" decoding="async" alt="Vista lateral del frasco con la tapa puesta." />
-            <div class="chapter-copy">
-              <h3>El cristal</h3>
-              <p>El relieve del vidrio esmeralda atrapa la luz al girar. Un helecho dorado firma el frente del frasco.</p>
-            </div>
-          </article>
-          <article class="experience__step" id="apertura">
-            <img class="chapter-still" src="/img/frasco-apertura.webp" width="1152" height="648" loading="lazy" decoding="async" alt="La tapa elevada deja visible el atomizador sobre el cuello del frasco." />
-            <div class="chapter-copy">
-              <h3>La apertura</h3>
-              <p>La tapa se eleva y deja al descubierto el atomizador y el collar de latón cepillado.</p>
-            </div>
-          </article>
-          <article class="experience__step" id="esencia">
-            <img class="chapter-still" src="/img/frasco-estela.webp" width="1152" height="648" loading="lazy" decoding="async" alt="Una nube de perfume sale del atomizador." />
-            <div class="chapter-copy">
-              <h3>La esencia</h3>
-              <p>El atomizador dispersa una bruma fina. Es el primer instante de la fragancia sobre la piel.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="formats" id="formatos" aria-labelledby="t-formatos">
-      <div class="shell">
+      <section class="sillage" id="estela" data-chapter="La estela" aria-labelledby="t-estela">
+        <div class="sillage__media">
+          <img src="/img/campana-paso.webp" width="1220" height="1289" loading="lazy" decoding="async"
+               alt="El frasco sobre mármol verde junto a un vestido de satén en movimiento." />
+        </div>
+        <div class="sillage__inner shell">
+          <div class="sillage__copy">
+            <h2 id="t-estela">La estela.</h2>
+            <p>Verde, profunda y cálida. Una concentración que permanece en la piel desde la mañana hasta la noche.</p>
+          </div>
+          <dl class="stats">
+            <div><dt>Concentración</dt><dd><span data-count>20</span>&thinsp;%</dd></div>
+            <div><dt>En la piel</dt><dd><span data-count>8</span>–<span data-count>10</span>&thinsp;h</dd></div>
+            <div><dt>Notas</dt><dd><span data-count>9</span></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="experience shell" id="objeto" data-chapter="El frasco" aria-labelledby="t-objeto">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Eau de parfum</p>
-            <h2 id="t-formatos">Los formatos.</h2>
+            <h2 id="t-objeto" data-split>Selvática de cerca.</h2>
+          </div>
+          <div class="motion">
+            <button class="motion__button" id="mode-toggle" type="button" aria-pressed="false" hidden>
+              <span class="motion__dot" aria-hidden="true"></span> Movimiento del frasco
+            </button>
+            <p class="sr" id="motion-status" role="status"></p>
           </div>
         </div>
-        <ul class="formats__grid">
-          <li class="format">
-            <img src="/img/tamano-1.webp" loading="lazy" decoding="async" alt="Frasco Selvática de 30 ml sostenido en una mano." />
-            <div class="format__caption"><h3>30 ml</h3><p>De viaje</p></div>
-          </li>
-          <li class="format">
-            <img src="/img/tamano-2.webp" data-format-image="50" loading="lazy" decoding="async" alt="Frasco Selvática de 50 ml sobre mármol verde." />
-            <div class="format__caption"><h3>50 ml</h3><a href="#comprar" data-select-size="50" aria-label="Elegir el formato de 50 ml">Elegir <span aria-hidden="true">↗</span></a></div>
-          </li>
-          <li class="format">
-            <img src="/img/tamano-3.webp" data-format-image="100" loading="lazy" decoding="async" alt="Frasco Selvática de 100 ml junto a una mano." />
-            <div class="format__caption"><h3>100 ml</h3><a href="#comprar" data-select-size="100" aria-label="Elegir el formato de 100 ml">Elegir <span aria-hidden="true">↗</span></a></div>
-          </li>
-        </ul>
-      </div>
-    </section>
+        <div class="experience__body">
+          <div id="frasco-film" class="experience__visual" aria-hidden="true">
+            <div class="stage"></div>
+            <canvas id="world"></canvas>
+          </div>
+          <div class="experience__steps">
+            <article class="experience__step" id="anatomia">
+              <img class="chapter-still" src="/img/frasco-orbita.webp" width="1152" height="648" loading="lazy" decoding="async" alt="Vista lateral del frasco con la tapa puesta." />
+              <div class="chapter-copy" data-reveal>
+                <p class="chapter-copy__num">I</p>
+                <h3>El cristal</h3>
+                <p>El relieve del vidrio esmeralda atrapa la luz al girar. Un helecho dorado firma el frente del frasco.</p>
+              </div>
+            </article>
+            <article class="experience__step" id="apertura">
+              <img class="chapter-still" src="/img/frasco-apertura.webp" width="1152" height="648" loading="lazy" decoding="async" alt="La tapa elevada deja visible el atomizador sobre el cuello del frasco." />
+              <div class="chapter-copy" data-reveal>
+                <p class="chapter-copy__num">II</p>
+                <h3>La apertura</h3>
+                <p>La tapa se eleva y deja al descubierto el atomizador y el collar de latón cepillado.</p>
+              </div>
+            </article>
+            <article class="experience__step" id="esencia">
+              <img class="chapter-still" src="/img/frasco-estela.webp" width="1152" height="648" loading="lazy" decoding="async" alt="Una nube de perfume sale del atomizador." />
+              <div class="chapter-copy" data-reveal>
+                <p class="chapter-copy__num">III</p>
+                <h3>La esencia</h3>
+                <p>El atomizador dispersa una bruma fina. Es el primer instante de la fragancia sobre la piel.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
 
-    <section class="purchase shell" id="comprar" aria-labelledby="t-comprar">
-      <figure class="purchase__image">
-        <img id="buy-image" src="/img/tamano-2.webp" loading="lazy" decoding="async" alt="Frasco Selvática de 50 ml sobre mármol verde." />
-      </figure>
-      <div class="purchase__copy">
-        <p class="eyebrow">Eau de parfum</p>
-        <h2 id="t-comprar">Selvática.</h2>
-        <form class="buy" id="buy-form">
-          <fieldset>
-            <legend>Elige tu formato</legend>
-            <label class="size"><input type="radio" name="size" value="50" checked /> <span>50 ml</span> <strong>$89.990</strong></label>
-            <label class="size"><input type="radio" name="size" value="100" /> <span>100 ml</span> <strong>$129.990</strong></label>
-          </fieldset>
-          <button class="button button--solid" type="submit">Añadir al carrito</button>
-          <p class="buy__status" id="buy-status" role="status">Carrito de demostración</p>
-        </form>
-        <p class="purchase__details">Envío gratis a todo Chile · Muestra de 2 ml incluida · Cambios en 30 días</p>
-      </div>
-    </section>
+      <section class="formats" id="formatos" data-chapter="Formatos" aria-labelledby="t-formatos">
+        <div class="formats__track">
+          <header class="formats__intro">
+            <h2 id="t-formatos" data-split>Tres formatos.</h2>
+            <p class="formats__lead" data-reveal>Del bolso al tocador: el mismo cristal esmeralda en 30, 50 y 100 ml.</p>
+          </header>
+          <ul class="formats__grid">
+            <li class="format">
+              <div class="format__media"><img src="/img/tamano-1.webp" loading="lazy" decoding="async" alt="Frasco Selvática de 30 ml sostenido en una mano." /></div>
+              <p class="format__size" aria-hidden="true">30</p>
+              <div class="format__caption"><h3>30 ml</h3><p>De viaje</p></div>
+            </li>
+            <li class="format">
+              <div class="format__media"><img src="/img/tamano-2.webp" data-format-image="50" loading="lazy" decoding="async" alt="Frasco Selvática de 50 ml sobre mármol verde." /></div>
+              <p class="format__size" aria-hidden="true">50</p>
+              <div class="format__caption"><h3>50 ml</h3><a href="#comprar" data-select-size="50" aria-label="Elegir el formato de 50 ml">Elegir <span aria-hidden="true">↗</span></a></div>
+            </li>
+            <li class="format">
+              <div class="format__media"><img src="/img/tamano-3.webp" data-format-image="100" loading="lazy" decoding="async" alt="Frasco Selvática de 100 ml junto a una mano." /></div>
+              <p class="format__size" aria-hidden="true">100</p>
+              <div class="format__caption"><h3>100 ml</h3><a href="#comprar" data-select-size="100" aria-label="Elegir el formato de 100 ml">Elegir <span aria-hidden="true">↗</span></a></div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="purchase shell" id="comprar" data-chapter="Comprar" aria-labelledby="t-comprar">
+        <figure class="purchase__image" data-clip>
+          <img id="buy-image" src="/img/tamano-2.webp" loading="lazy" decoding="async" alt="Frasco Selvática de 50 ml sobre mármol verde." />
+        </figure>
+        <div class="purchase__copy">
+          <p class="eyebrow">Eau de parfum</p>
+          <h2 id="t-comprar" data-split>Selvática.</h2>
+          <form class="buy" id="buy-form" data-reveal>
+            <fieldset>
+              <legend>Elige tu formato</legend>
+              <label class="size"><input type="radio" name="size" value="50" checked /> <span>50 ml</span> <strong>$89.990</strong></label>
+              <label class="size"><input type="radio" name="size" value="100" /> <span>100 ml</span> <strong>$129.990</strong></label>
+            </fieldset>
+            <button class="button button--solid magnetic" type="submit">Añadir al carrito</button>
+            <p class="buy__status" id="buy-status" role="status">Carrito de demostración</p>
+          </form>
+          <p class="purchase__details" data-reveal>Envío gratis a todo Chile · Muestra de 2 ml incluida · Cambios en 30 días</p>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Hoja de higuera</span><span>Cardamomo verde</span><span>Lima kaffir</span><span>Orquídea nocturna</span><span>Helecho</span><span>Pimienta rosa</span><span>Vetiver</span><span>Musgo húmedo</span><span>Haba tonka</span>
+        <span>Hoja de higuera</span><span>Cardamomo verde</span><span>Lima kaffir</span><span>Orquídea nocturna</span><span>Helecho</span><span>Pimienta rosa</span><span>Vetiver</span><span>Musgo húmedo</span><span>Haba tonka</span>
+      </div>
+    </div>
     <div class="shell foot__inner">
       <a class="wordmark" href="#origen">Selvática</a>
       <p>© 2026 Selvática. Hecho en Chile.</p>
       <a class="foot__contact" href="mailto:hola@selvatica.cl?subject=Cotizaci%C3%B3n%20Selv%C3%A1tica">Contacto y pedidos por volumen</a>
     </div>
+    <p class="foot__giant" aria-hidden="true">Selvática</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

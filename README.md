@@ -1,6 +1,12 @@
 # Selvática · Eau de Parfum
 
-Landing en español con una campaña en verde nocturno, un recorrido del frasco al desplazar la página y un selector de formatos. El sitio usa Vite, GSAP ScrollTrigger y Three.js. Las fotografías y las fuentes se sirven desde el proyecto.
+Landing en español contada con el scroll: un frasco 3D acompaña la entrada, el manifiesto y la pirámide olfativa; luego vienen la campaña, la estela, el recorrido en vídeo del frasco, un carrusel horizontal de formatos y la compra. El sitio usa Vite, GSAP (ScrollTrigger y SplitText) y Three.js. Las fotografías y las fuentes se sirven desde el proyecto.
+
+## Frasco 3D del primer acto
+
+`src/bottle.js` carga `public/models/frasco.glb` y `public/env/estudio-selva.hdr`. El GLB es el `BottleRig` de `assets-src/selvatica.blend` exportado en el fotograma 0, sin materiales: los materiales de vidrio, líquido y oro se crean en Three.js según el nombre de cada pieza (`glass`, `liquid`, `cap`, `collar`, `nozzle`, `label`). El HDR es `assets-src/env/bottle_reflect.hdr` reducido a 1024 × 512.
+
+`src/story.js` define las poses del frasco (`POSES`) y los colores del fondo para cada tramo del scroll. Con movimiento reducido no hay cargador, ni frasco 3D, ni animaciones; sin WebGL2 se muestran fotografías en su lugar.
 
 ## Ejecutar el sitio
 
