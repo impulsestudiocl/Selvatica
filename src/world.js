@@ -109,7 +109,9 @@ export async function createWorld(canvas, { reduce }) {
     const px = -mouse.sx * rect.w * 0.012, py = -mouse.sy * rect.h * 0.012; // parallax leve, igual en todas las capas
 
     const f = Math.min(FRAMES - 1, Math.max(0, state.frame));
-    const n = Math.min(FRAMES - 2, Math.floor(f)), fr = Math.min(1, f - n);
+    const n = Math.min(FRAMES - 2, Math.floor(f));
+    // Fundido corto a mitad de camino: un fundido largo deja el frasco doble cuando la cámara se mueve
+    const t = Math.min(1, Math.max(0, (f - n - 0.35) / 0.3)), fr = t * t * (3 - 2 * t);
     // Un video queda en n y el otro en n+1; al cruzar de cuadro solo se busca el que falta
     let lo = vids.find((v) => v.want === n) || vids[0];
     let hi = lo === vids[0] ? vids[1] : vids[0];
