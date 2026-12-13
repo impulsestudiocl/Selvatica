@@ -30,17 +30,8 @@ Abre la dirección local que indique Vite. Para compilar la versión de producci
 
 El selector mantiene los formatos de 50 y 100 ml con sus precios en CLP. El carrito es una demostración y no procesa pagos. La galería también muestra el frasco de 30 ml.
 
-## Recorrido del frasco
+## Segundo frasco ("Selvática de cerca")
 
-La web usa `public/selvatica.mp4` y busca los fotogramas según la posición del scroll. El vídeo empaqueta el color arriba y la máscara abajo. Three.js compone el frasco y las partículas dentro del recuadro 16:9. `src/choreo.js` sincroniza la cámara de las partículas con la del render de Blender.
+Usa los mismos 48 ángulos de `public/frasco/` que el primer acto, con su propia pose (`SPRAY_POSES` en `src/story.js`). El canvas `#bottle-spray` se fija mientras pasan los tres capítulos: el scroll trae el frasco desde abajo, lo gira, le quita la tapa y lo hace rociar. El aerosol son partículas en el mismo canvas (`spray()` en `src/bottle.js`) que salen de la boquilla; `pose.spray` da la intensidad y `pose.dir` el lado.
 
-El vídeo se carga al acercarse a la sección del frasco. Con movimiento reducido, sin WebGL2 o si falla el vídeo, se muestran las tres vistas fijas de `public/img/frasco-*.webp`. El botón de movimiento permite alternar entre imágenes y animación en navegadores compatibles.
-
-## Regenerar el vídeo desde Blender
-
-El ZIP incluye los modelos GLB y las secuencias de color y máscara de los fotogramas 0000 a 0299. El `.blend` original y su escena editable se guardan aparte.
-
-- Color a 1920 × 1080 y 30 fps en `assets-src/frames2/f_0000.webp` a `f_0299.webp`.
-- Máscara sincronizada con alfa en `assets-src/mask2/m_0000.png` a `m_0299.png`.
-- Con FFmpeg en el PATH, ejecuta `npm run video` para regenerar `public/selvatica.mp4`. Si cambias la animación, revisa los hitos de `src/immersive.js` y las tablas de cámara de `src/choreo.js`.
-- Sustituye también las tres vistas estáticas si cambia el modelo o su acabado.
+Con movimiento reducido o si el frasco animado no carga, se muestran las tres vistas fijas de `public/img/frasco-*.webp`.

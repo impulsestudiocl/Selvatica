@@ -167,18 +167,10 @@
           <section class="experience shell" id="objeto" aria-labelledby="t-objeto">
             <div class="section-heading">
               <h2 id="t-objeto" data-split>Selvática de cerca</h2>
-              <div class="motion">
-                <button class="motion__button" id="mode-toggle" type="button" aria-pressed="false" hidden>
-                  <span class="motion__dot" aria-hidden="true"></span> Movimiento del frasco
-                </button>
-                <p class="sr" id="motion-status" role="status"></p>
-              </div>
             </div>
             <div class="experience__body">
-              <div id="frasco-film" class="experience__visual" aria-hidden="true">
-                <div class="stage"></div>
-                <canvas id="world"></canvas>
-              </div>
+              <!-- Segundo frasco: los mismos ángulos de Cycles que el primero; el scroll lo mueve, lo abre y lo hace rociar -->
+              <canvas id="bottle-spray" class="bottle bottle--spray" aria-hidden="true"></canvas>
               <div class="experience__steps">
                 <article class="experience__step" id="anatomia">
                   <img class="chapter-still" src="/img/frasco-orbita.webp" width="1152" height="648" loading="lazy" decoding="async" alt="Vista lateral del frasco con la tapa puesta." />

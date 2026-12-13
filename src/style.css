@@ -237,20 +237,13 @@ html:not(.three) .pyramid__fallback {
   display: flex; align-items: end; justify-content: space-between;
   gap: 1.25rem; padding-bottom: clamp(1.65rem, 4vw, 3rem); border-bottom: 1px solid var(--line);
 }
-.motion__button {
-  display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .6rem 0 .6rem .6rem;
-  border: 0; background: none; cursor: pointer; font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
-}
-.motion__dot { width: .62rem; height: .62rem; border-radius: 50%; border: 1px solid var(--muted); }
-.motion__button[aria-pressed=true] .motion__dot { background: var(--gold); border-color: var(--gold); }
 .experience__body {
   --steps: clamp(23rem, 60svh, 38rem);
   --film-gap: clamp(1.5rem, 6vw, 6rem);
-  --film-width: calc((100% - var(--film-gap)) * 1.8 / 2.8);
-  --film-top: clamp(1rem, 6svh, 4rem);
   position: relative;
 }
-.experience__visual { display: none; }
+/* Con el frasco animado cada capítulo dura más scroll: el frasco gira, se abre y rocía */
+.three .experience__body { --steps: max(30rem, 110svh); }
 .experience__step {
   display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); align-items: center;
   gap: var(--film-gap); min-height: var(--steps); padding-block: 2rem;
@@ -259,28 +252,9 @@ html:not(.three) .pyramid__fallback {
 .chapter-still { width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .chapter-copy__num { color: var(--gold); margin-bottom: 1rem; }
 .chapter-copy p:last-child { max-width: 34ch; margin-top: .9rem; color: var(--muted); }
-/* Un pin de ScrollTrigger lo mantiene a la vista; scroll-margin-top le dice a qué distancia del borde */
-.is-immersive .experience__visual {
-  display: block; position: relative; z-index: 1; width: var(--film-width); aspect-ratio: 16 / 9;
-  margin-bottom: calc(var(--film-width) * -.5625); pointer-events: none;
-  scroll-margin-top: calc(var(--header) + var(--film-top));
-}
-/* El frasco ocupa todo el ancho y pasa por encima de los textos de cada capítulo */
-/* El frasco y su estela cubren toda la pantalla y pasan por encima de los textos */
-.is-immersive .experience__visual {
-  width: 100vw; height: 100svh; aspect-ratio: auto;
-  margin-left: calc(50% - 50vw); margin-bottom: -100svh; scroll-margin-top: 0;
-}
-.is-immersive .experience__visual .stage, .is-immersive #world { width: 100%; height: 100%; aspect-ratio: auto; }
-.stage, #world {
-  position: absolute; inset: 0;
-  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
-}
-.stage { overflow: hidden; }
-/* Los <video> solo alimentan las texturas: el frasco (con transparencia) lo dibuja #world */
-.stage .plate { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
-.stage video { position: absolute; inset: 0; width: 100%; height: 200%; max-width: none; }
-.is-immersive .chapter-still { visibility: hidden; }
+/* El segundo frasco ocupa toda la pantalla (para que el aerosol cruce los textos) y un pin lo deja fijo */
+.three .bottle--spray { width: 100vw; margin-left: calc(50% - 50vw); }
+.three .experience .chapter-still { visibility: hidden; }
 
 /* ---------- Zona de producto en marfil ---------- */
 
@@ -379,11 +353,9 @@ html:not(.three) .pyramid__fallback {
   .shot--c { grid-column: 1 / 6; margin-top: 0; }
   .stats { gap: 1rem; }
   .section-heading { align-items: start; flex-direction: column; }
-  .motion__button { padding-left: 0; }
   .experience__step { grid-template-columns: 1fr; gap: 1.25rem; min-height: 0; }
-  .experience__body { --film-width: 100%; --film-top: .5rem; }
-  .is-immersive .experience__step { min-height: max(25rem, 59svh); align-content: center; padding-top: calc((100vw - 2 * var(--gutter)) * .5625 + 2rem); }
-  .is-immersive .chapter-still { display: none; }
+  .three .experience__step { min-height: 100svh; align-content: end; padding-bottom: 12svh; }
+  .three .experience .chapter-still { display: none; }
   .formats__grid { grid-template-columns: 1fr; gap: 2rem; }
   .purchase__inner { grid-template-columns: 1fr; gap: 2.4rem; }
   .purchase__image img { max-height: 26rem; object-position: 50% 54%; }
@@ -404,16 +376,12 @@ html:not(.three) .pyramid__fallback {
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .experience__body { --film-top: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .link, .button, .top, .top__row, .size, .format__media img, .subnav nav a, .subnav nav a::after { transition: none; }
 }
 
-/* Póster del primer cuadro (con transparencia) mientras el video carga */
-.is-immersive .experience__visual .stage { background: url(/img/frasco-poster.webp) center / cover no-repeat; }
-.is-immersive .experience__visual.is-ready .stage { background: none; }
 
 /* Franja en movimiento bajo el recorrido del frasco */
 .ticker {

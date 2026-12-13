@@ -74,6 +74,21 @@ const bottleReady = root.classList.contains('three')
     .catch(dropThree)
   : Promise.resolve();
 
+// Segundo frasco ("Selvática de cerca"): mismos ángulos de Cycles, pose propia. Se crea después del primero
+// (las imágenes ya están en caché) y el scroll lo trae, lo gira, le quita la tapa y lo hace rociar.
+const sprayPose = { x: 0, y: -1.5, s: 0.6, rx: 0, ry: 0, rz: 0, cap: 0, spray: 0, dir: 1 };
+let sprayBottle = null;
+let sprayActive = false;
+const syncSpray = () => sprayBottle && (sprayActive ? sprayBottle.start() : sprayBottle.stop());
+bottleReady
+  .then(() => root.classList.contains('three') && import('./bottle.js'))
+  .then((module) => module && module.createBottle($('#bottle-spray'), { pose: sprayPose, entrance: false }))
+  .then((created) => {
+    sprayBottle = created || null;
+    syncSpray();
+  })
+  .catch((error) => console.warn('Segundo frasco no disponible.', error));
+
 // Los enlaces internos pasan por el smoother: el contenido está desplazado con transform.
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href^="#"]');
@@ -233,6 +248,41 @@ function bottleScenes(portrait) {
   between(gsap.timeline({ scrollTrigger: { trigger: '#campana', start: 'top bottom', end: 'top top', scrub: true } }), 'fondo', 'salir');
 }
 
+// Poses del segundo frasco por capítulo; dir = lado hacia donde sale el aerosol.
+const SPRAY_POSES = {
+  landscape: {
+    enter: { x: -0.55, y: -1.5, s: 0.62, rx: 0, ry: -1.4, rz: 0.18, cap: 0, spray: 0, dir: 1 },
+    cristal: { x: -0.5, y: 0, s: 0.68, rx: 0, ry: TAU, rz: 0, cap: 0, spray: 0, dir: 1 },
+    apertura: { x: -0.45, y: -0.02, s: 0.72, rx: 0, ry: TAU + 0.45, rz: -0.06, cap: 2.2, spray: 0, dir: 1 },
+    esencia: { x: -0.55, y: -0.05, s: 0.7, rx: 0, ry: TAU + 0.15, rz: 0.08, cap: 6, spray: 1, dir: 1 },
+    salir: { x: -0.55, y: 1.6, s: 0.6, rx: 0, ry: TAU + 0.9, rz: 0.25, cap: 6, spray: 0, dir: 1 },
+  },
+  portrait: {
+    enter: { x: 0, y: -1.5, s: 0.36, rx: 0, ry: -1.2, rz: 0.15, cap: 0, spray: 0, dir: 1 },
+    cristal: { x: 0, y: 0.35, s: 0.4, rx: 0, ry: TAU, rz: 0, cap: 0, spray: 0, dir: 1 },
+    apertura: { x: 0, y: 0.35, s: 0.42, rx: 0, ry: TAU + 0.4, rz: -0.05, cap: 2.2, spray: 0, dir: 1 },
+    esencia: { x: -0.35, y: 0.3, s: 0.42, rx: 0, ry: TAU + 0.15, rz: 0.06, cap: 6, spray: 1, dir: 1 },
+    salir: { x: -0.35, y: 1.6, s: 0.38, rx: 0, ry: TAU + 0.8, rz: 0.2, cap: 6, spray: 0, dir: 1 },
+  },
+};
+
+function sprayScenes(portrait) {
+  const P = portrait ? SPRAY_POSES.portrait : SPRAY_POSES.landscape;
+  const body = '#objeto .experience__body';
+  Object.assign(sprayPose, P.enter);
+  const move = (trigger, from, to, start, end) => gsap.fromTo(sprayPose, { ...P[from] }, {
+    ...P[to], ease: 'power1.inOut', immediateRender: false,
+    scrollTrigger: { trigger, start, end, scrub: true },
+  });
+  // El canvas se fija mientras pasan los capítulos; antes y después se desplaza con la página.
+  ScrollTrigger.create({ trigger: body, start: 'top top', end: 'bottom bottom', pin: '#bottle-spray', pinSpacing: false });
+  ScrollTrigger.create({ trigger: body, start: 'top bottom', end: 'bottom top', onToggle(self) { sprayActive = self.isActive; syncSpray(); } });
+  move('#anatomia', 'enter', 'cristal', 'top bottom', 'center center');
+  move('#apertura', 'cristal', 'apertura', 'top bottom', 'center center');
+  move('#esencia', 'apertura', 'esencia', 'top bottom', 'top top');
+  move('#esencia', 'esencia', 'salir', 'bottom bottom', 'bottom top');
+}
+
 function campaign() {
   $$('.shot').forEach((shot) => {
     gsap.timeline({ scrollTrigger: { trigger: shot, start: 'top 88%', once: true } })
@@ -339,6 +389,7 @@ document.fonts.ready.then(() => {
     campaign();
     reveals($('#campana'));
     sillage();
+    if (root.classList.contains('three')) sprayScenes(conditions.portrait);
     reveals($('#objeto'));
     if (conditions.wide) formats();
     reveals($('#formatos'));
