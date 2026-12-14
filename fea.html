@@ -10,15 +10,15 @@
   <style>
     /* Misma paleta y letra de la página principal, en una plantilla simple */
     @font-face { font-family: 'Manrope'; src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
-    :root { --bg: #070d0a; --panel: #0d1611; --panel-2: #12201a; --ink: #f4f2ec; --muted: #a9b3ab; --gold: #cbb07c; --gold-dark: #7a6331; --line: #f4f2ec26; }
+    :root { --bg: #ffffff; --panel: #ffffff; --panel-2: #f4f2ec; --ink: #0d1611; --muted: #4f5b53; --gold: #cbb07c; --gold-dark: #7a6331; --line: #0d16112e; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Manrope', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
-    a { color: var(--gold); }
+    a { color: var(--gold-dark); }
     .topbar { background: var(--gold); color: #0d1611; text-align: center; font-size: 14px; font-weight: 600; padding: 8px 12px; }
     header { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
     .nav { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; flex-wrap: wrap; }
     .logo { font-size: 22px; font-weight: 700; letter-spacing: .08em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
-    .logo span { color: var(--gold); }
+    .logo span { color: var(--gold-dark); }
     .nav ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
     .nav ul a { color: var(--muted); text-decoration: none; font-size: 15px; }
     .nav ul a:hover { color: var(--ink); }
@@ -26,13 +26,15 @@
 
     .hero { position: relative; text-align: center; padding: 100px 16px; background: var(--bg) url(/img/campana-mano.webp) center 30% / cover no-repeat; }
     .hero::before { content: ""; position: absolute; inset: 0; background: rgba(5,10,8,.62); }
+    .hero { color: #f4f2ec; }
     .hero > * { position: relative; }
     .hero h1 { font-size: 44px; margin: 0 0 10px; }
-    .hero p { font-size: 19px; margin: 0 0 24px; color: var(--muted); }
+    .hero p { font-size: 19px; margin: 0 0 24px; color: #d9ddd8; }
     .btn { display: inline-block; background: var(--gold); color: #0d1611; padding: 13px 28px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 16px; border: 0; cursor: pointer; font-family: inherit; }
     .btn:hover { background: #dcc497; }
-    .btn--orange { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+    .btn--orange { background: transparent; color: var(--gold-dark); border: 1px solid var(--gold-dark); }
     .btn--orange:hover { background: var(--gold); color: #0d1611; }
+    .hero .btn--orange { color: var(--gold); border-color: var(--gold); }
 
     section { max-width: 1100px; margin: 0 auto; padding: 56px 16px; }
     h2 { text-align: center; font-size: 30px; color: var(--ink); margin: 0 0 8px; }
@@ -40,7 +42,7 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px; text-align: center; }
     .card .icon { font-size: 36px; }
-    .card h3 { margin: 10px 0 6px; color: var(--gold); }
+    .card h3 { margin: 10px 0 6px; color: var(--gold-dark); }
     .card p { margin: 0; color: var(--muted); }
 
     .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; align-items: center; }
@@ -54,18 +56,18 @@
     .badge { position: absolute; top: 12px; left: 12px; background: var(--gold); color: #0d1611; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
     .price { font-size: 24px; font-weight: 700; color: var(--ink); margin: 8px 0; }
     .old { text-decoration: line-through; color: var(--muted); font-size: 15px; font-weight: 400; margin-left: 6px; }
-    .stars { color: var(--gold); letter-spacing: 2px; }
+    .stars { color: var(--gold-dark); letter-spacing: 2px; }
 
     .reviews { background: var(--panel-2); max-width: none; }
     .reviews .grid { max-width: 1100px; margin: 0 auto; }
     .review { font-style: italic; }
-    .review b { display: block; font-style: normal; margin-top: 10px; color: var(--gold); }
+    .review b { display: block; font-style: normal; margin-top: 10px; color: var(--gold-dark); }
 
     .newsletter { text-align: center; }
     .newsletter form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
     .newsletter input { padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; min-width: 260px; font-size: 15px; font-family: inherit; }
 
-    footer { background: #050a08; border-top: 1px solid var(--line); color: var(--muted); text-align: center; padding: 30px 16px; font-size: 14px; }
+    footer { background: #050a08; border-top: 1px solid var(--line); color: #a9b3ab; text-align: center; padding: 30px 16px; font-size: 14px; }
     footer a { color: var(--gold); }
     .wsp { position: fixed; right: 16px; bottom: 16px; background: var(--gold); color: #0d1611; border-radius: 6px; padding: 12px 18px; font-weight: 700; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.4); font-size: 15px; z-index: 6; }
     @media (max-width: 600px) { .hero h1 { font-size: 32px; } .hero { padding: 70px 16px; } .nav ul { display: none; } }

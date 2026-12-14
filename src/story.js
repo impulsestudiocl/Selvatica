@@ -7,6 +7,9 @@ import { SplitText } from 'gsap/SplitText';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
+// En celulares el scroll nativo + pins + barra de direcciones hacía saltar la página hacia arriba.
+// normalizeScroll toma el arrastre táctil en el hilo principal y evita esos saltos.
+if (ScrollTrigger.isTouch === 1) ScrollTrigger.normalizeScroll(true);
 
 const root = document.documentElement;
 const motion = root.classList.contains('motion');
@@ -282,6 +285,13 @@ function sprayScenes(portrait) {
   move('#apertura', 'cristal', 'apertura', 'top bottom', 'center center');
   move('#esencia', 'apertura', 'esencia', 'top bottom', 'top top');
   move('#esencia', 'esencia', 'salir', 'bottom bottom', 'bottom top');
+  // Celular: el texto queda fijo abajo (sticky); al terminar el capítulo se desvanece antes de subir por el frasco.
+  if (portrait) {
+    $$('#objeto .experience__step').forEach((step) => gsap.to(step, {
+      autoAlpha: 0, ease: 'none',
+      scrollTrigger: { trigger: step, start: 'bottom 82%', end: 'bottom 66%', scrub: true },
+    }));
+  }
 }
 
 function campaign() {

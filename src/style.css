@@ -368,7 +368,8 @@ html:not(.three) .pyramid__fallback {
   .experience__step { grid-template-columns: 1fr; gap: 1.25rem; min-height: 0; }
   /* Celular: el frasco ocupa la mitad de arriba; cada texto entra por abajo y pasa por delante de él */
   .three .experience__step { min-height: 160svh; align-content: start; padding: 62svh 0 0; border-bottom: 0; }
-  .three .experience .chapter-copy { position: relative; z-index: 2; text-shadow: 0 1px 14px rgba(5, 10, 8, .95); }
+  /* El texto se queda en la franja de abajo mientras dura el capítulo: así no cruza el frasco */
+  .three .experience .chapter-copy { position: sticky; top: 62svh; z-index: 2; text-shadow: 0 1px 14px rgba(5, 10, 8, .95); }
   .three .experience .chapter-still { display: none; }
   .formats__grid { grid-template-columns: 1fr; gap: 2rem; }
   .purchase__inner { grid-template-columns: 1fr; gap: 2.4rem; }
