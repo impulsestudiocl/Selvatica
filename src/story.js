@@ -319,8 +319,9 @@ function formats() {
   const width = () => grid.scrollWidth;
   const focus = () => cards.forEach((card) => {
     const box = card.getBoundingClientRect();
-    const d = Math.min(1, Math.abs(box.left + box.width / 2 - innerWidth / 2) / (innerWidth * 0.6));
-    card.style.opacity = String(1 - d * 0.45);
+    const d = Math.min(1, Math.abs(box.left + box.width / 2 - innerWidth / 2) / (innerWidth / 2 + box.width / 2));
+    // Oscurecer (no transparentar): así el fondo no se mezcla con la foto, sobre todo en celular
+    card.style.filter = `brightness(${(1 - d * 0.55).toFixed(3)})`;
   });
   gsap.fromTo(grid, { x: () => innerWidth }, {
     x: () => -width(), ease: 'none', onUpdate: focus,
@@ -394,13 +395,7 @@ document.fonts.ready.then(() => {
     sillage();
     if (root.classList.contains('three')) sprayScenes(conditions.portrait);
     reveals($('#objeto'));
-    if (conditions.wide) formats();
-    else $$('.format').forEach((card) => {
-      gsap.fromTo(card, { clipPath: 'inset(100% 0% 0% 0%)', y: 60 }, {
-        clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'power2.out',
-        scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 45%', scrub: true },
-      });
-    });
+    formats();
     reveals($('#formatos'));
     purchase();
     reveals($('#comprar'));

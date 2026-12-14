@@ -361,22 +361,23 @@ html:not(.three) .pyramid__fallback {
   .stats { gap: 1rem; }
   .section-heading { align-items: start; flex-direction: column; }
   .experience__step { grid-template-columns: 1fr; gap: 1.25rem; min-height: 0; }
-  .three .experience__step { min-height: 100svh; align-content: end; padding-bottom: 12svh; }
+  /* Celular: el frasco ocupa la mitad de arriba; cada texto entra por abajo y pasa por delante de él */
+  .three .experience__step { min-height: 160svh; align-content: start; padding: 62svh 0 0; border-bottom: 0; }
+  .three .experience .chapter-copy { position: relative; z-index: 2; text-shadow: 0 1px 14px rgba(5, 10, 8, .95); }
   .three .experience .chapter-still { display: none; }
   .formats__grid { grid-template-columns: 1fr; gap: 2rem; }
   .purchase__inner { grid-template-columns: 1fr; gap: 2.4rem; }
   .purchase__image img { max-height: 26rem; object-position: 50% 54%; }
 }
 
-/* Escritorio: la sección se fija y la fila de tarjetas entra por la derecha y sale por la izquierda */
-@media (min-width: 761px) {
-  .motion .formats { height: 100svh; min-height: 40rem; display: flex; flex-direction: column; }
-  .motion .formats__intro { padding-top: calc(var(--header) + clamp(1.5rem, 4vh, 3rem)); }
-  .motion .formats__track { flex: 1; display: flex; align-items: center; width: 100%; margin: 0; padding: 0 0 3vh; }
-  .motion .formats__grid { display: flex; gap: clamp(1.25rem, 2.5vw, 2.5rem); width: max-content; will-change: transform; }
-  /* Tarjetas grandes: la foto ocupa hasta ~46 % del alto de pantalla */
-  .motion .format { flex: none; width: min(calc(46svh * 4 / 5), 34vw); }
-}
+/* La sección se fija y la fila de tarjetas entra por la derecha y sale por la izquierda (también en celular) */
+.motion .formats { height: 100svh; min-height: 34rem; display: flex; flex-direction: column; }
+.motion .formats__intro { padding-top: calc(var(--header) + clamp(1.5rem, 4vh, 3rem)); }
+.motion .formats__track { flex: 1; display: flex; align-items: center; width: 100%; margin: 0; padding: 0 0 3vh; }
+.motion .formats__grid { display: flex; gap: clamp(1.25rem, 2.5vw, 2.5rem); width: max-content; will-change: transform; }
+/* Tarjetas grandes: la foto ocupa hasta ~46 % del alto de pantalla */
+.motion .format { flex: none; width: min(calc(46svh * 4 / 5), 72vw); }
+@media (min-width: 761px) { .motion .format { width: min(calc(46svh * 4 / 5), 34vw); } }
 
 @media (max-height: 500px) and (orientation: landscape) {
 }
