@@ -34,7 +34,7 @@ const POSES = {
   },
   portrait: {
     hero: { x: 0, y: 0.02, s: 0.4, rx: 0, ry: 0, rz: 0, cap: 0 },
-    manifesto: { x: 0.52, y: -0.6, s: 0.3, rx: 0.08, ry: -0.75, rz: -0.12, cap: 0 },
+    manifesto: { x: 0.5, y: -0.66, s: 0.26, rx: 0.08, ry: -0.75, rz: -0.12, cap: 0 },
     salida: { x: 0.42, y: 0.36, s: 0.34, rx: 0, ry: TAU - 0.35, rz: 0.04, cap: 0 },
     corazon: { x: 0.42, y: 0.36, s: 0.34, rx: 0.1, ry: TAU + 1.3, rz: -0.06, cap: 0 },
     fondo: { x: 0.42, y: 0.32, s: 0.31, rx: -0.04, ry: 2 * TAU - 0.25, rz: 0.03, cap: 1 },
@@ -260,10 +260,10 @@ const SPRAY_POSES = {
   },
   portrait: {
     enter: { x: 0, y: -1.5, s: 0.36, rx: 0, ry: -1.2, rz: 0.15, cap: 0, spray: 0, dir: 1 },
-    cristal: { x: 0, y: 0.35, s: 0.4, rx: 0, ry: TAU, rz: 0, cap: 0, spray: 0, dir: 1 },
-    apertura: { x: 0, y: 0.35, s: 0.42, rx: 0, ry: TAU + 0.4, rz: -0.05, cap: 2.2, spray: 0, dir: 1 },
-    esencia: { x: -0.35, y: 0.3, s: 0.42, rx: 0, ry: TAU + 0.15, rz: 0.06, cap: 6, spray: 1, dir: 1 },
-    salir: { x: -0.35, y: 1.6, s: 0.38, rx: 0, ry: TAU + 0.8, rz: 0.2, cap: 6, spray: 0, dir: 1 },
+    cristal: { x: 0, y: 0.26, s: 0.36, rx: 0, ry: TAU, rz: 0, cap: 0, spray: 0, dir: 1 },
+    apertura: { x: 0, y: 0.2, s: 0.36, rx: 0, ry: TAU + 0.4, rz: -0.05, cap: 2.2, spray: 0, dir: 1 },
+    esencia: { x: -0.4, y: 0.24, s: 0.36, rx: 0, ry: TAU + 0.15, rz: 0.06, cap: 6, spray: 1, dir: 1 },
+    salir: { x: -0.4, y: 1.6, s: 0.32, rx: 0, ry: TAU + 0.8, rz: 0.2, cap: 6, spray: 0, dir: 1 },
   },
 };
 

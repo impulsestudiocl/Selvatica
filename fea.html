@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Selvática | Perfumes Online - Tienda Oficial</title>
+  <!-- Versión "barata": la misma tienda hecha con una plantilla genérica de constructor de sitios.
+       Se llega desde el botón chico del pie de la página principal. -->
+  <style>
+    /* Misma paleta y letra de la página principal, en una plantilla simple */
+    @font-face { font-family: 'Manrope'; src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+    :root { --bg: #070d0a; --panel: #0d1611; --panel-2: #12201a; --ink: #f4f2ec; --muted: #a9b3ab; --gold: #cbb07c; --gold-dark: #7a6331; --line: #f4f2ec26; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Manrope', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+    a { color: var(--gold); }
+    .topbar { background: var(--gold); color: #0d1611; text-align: center; font-size: 14px; font-weight: 600; padding: 8px 12px; }
+    header { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+    .nav { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; flex-wrap: wrap; }
+    .logo { font-size: 22px; font-weight: 700; letter-spacing: .08em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .logo span { color: var(--gold); }
+    .nav ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+    .nav ul a { color: var(--muted); text-decoration: none; font-size: 15px; }
+    .nav ul a:hover { color: var(--ink); }
+    .cart { background: var(--gold); color: #0d1611; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; }
+
+    .hero { position: relative; text-align: center; padding: 100px 16px; background: var(--bg) url(/img/campana-mano.webp) center 30% / cover no-repeat; }
+    .hero::before { content: ""; position: absolute; inset: 0; background: rgba(5,10,8,.62); }
+    .hero > * { position: relative; }
+    .hero h1 { font-size: 44px; margin: 0 0 10px; }
+    .hero p { font-size: 19px; margin: 0 0 24px; color: var(--muted); }
+    .btn { display: inline-block; background: var(--gold); color: #0d1611; padding: 13px 28px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 16px; border: 0; cursor: pointer; font-family: inherit; }
+    .btn:hover { background: #dcc497; }
+    .btn--orange { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+    .btn--orange:hover { background: var(--gold); color: #0d1611; }
+
+    section { max-width: 1100px; margin: 0 auto; padding: 56px 16px; }
+    h2 { text-align: center; font-size: 30px; color: var(--ink); margin: 0 0 8px; }
+    .sub { text-align: center; color: var(--muted); margin: 0 0 30px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px; text-align: center; }
+    .card .icon { font-size: 36px; }
+    .card h3 { margin: 10px 0 6px; color: var(--gold); }
+    .card p { margin: 0; color: var(--muted); }
+
+    .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; align-items: center; }
+    .about img { width: 100%; border-radius: 8px; }
+    .about h2 { text-align: left; }
+    .about ul { padding-left: 20px; color: var(--muted); }
+    .about b { color: var(--ink); }
+
+    .product { position: relative; }
+    .product img { width: 100%; height: 260px; object-fit: cover; border-radius: 6px; }
+    .badge { position: absolute; top: 12px; left: 12px; background: var(--gold); color: #0d1611; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 4px; }
+    .price { font-size: 24px; font-weight: 700; color: var(--ink); margin: 8px 0; }
+    .old { text-decoration: line-through; color: var(--muted); font-size: 15px; font-weight: 400; margin-left: 6px; }
+    .stars { color: var(--gold); letter-spacing: 2px; }
+
+    .reviews { background: var(--panel-2); max-width: none; }
+    .reviews .grid { max-width: 1100px; margin: 0 auto; }
+    .review { font-style: italic; }
+    .review b { display: block; font-style: normal; margin-top: 10px; color: var(--gold); }
+
+    .newsletter { text-align: center; }
+    .newsletter form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .newsletter input { padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; min-width: 260px; font-size: 15px; font-family: inherit; }
+
+    footer { background: #050a08; border-top: 1px solid var(--line); color: var(--muted); text-align: center; padding: 30px 16px; font-size: 14px; }
+    footer a { color: var(--gold); }
+    .wsp { position: fixed; right: 16px; bottom: 16px; background: var(--gold); color: #0d1611; border-radius: 6px; padding: 12px 18px; font-weight: 700; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.4); font-size: 15px; z-index: 6; }
+    @media (max-width: 600px) { .hero h1 { font-size: 32px; } .hero { padding: 70px 16px; } .nav ul { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">🚚 ¡ENVÍO GRATIS a todo Chile por compras sobre $50.000! 🚚</div>
+  <header>
+    <div class="nav">
+      <a class="logo" href="#">Selvá<span>tica</span></a>
+      <ul>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#productos">Productos</a></li>
+        <li><a href="#opiniones">Opiniones</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+      <a class="cart" href="#productos">🛒 Carrito (0)</a>
+    </div>
+  </header>
+
+  <div class="hero" id="inicio">
+    <h1>Bienvenidos a Selvática</h1>
+    <p>El mejor perfume inspirado en la naturaleza 🌿 ¡Calidad premium a precio increíble!</p>
+    <a class="btn btn--orange" href="#productos">¡Comprar ahora!</a>
+  </div>
+
+  <section>
+    <h2>¿Por qué elegirnos?</h2>
+    <p class="sub">Somos tu mejor opción en perfumes</p>
+    <div class="grid">
+      <div class="card"><div class="icon">🌿</div><h3>100% Natural</h3><p>Ingredientes inspirados en la selva.</p></div>
+      <div class="card"><div class="icon">⏰</div><h3>Larga duración</h3><p>De 8 a 10 horas en tu piel.</p></div>
+      <div class="card"><div class="icon">🚚</div><h3>Envío rápido</h3><p>Despachamos a todo Chile.</p></div>
+      <div class="card"><div class="icon">⭐</div><h3>Calidad garantizada</h3><p>Cambios hasta 30 días.</p></div>
+    </div>
+  </section>
+
+  <section class="about" id="nosotros">
+    <img src="/img/campana-retrato.webp" alt="Frasco Selvática con una modelo de fondo" loading="lazy" />
+    <div>
+      <h2>Sobre nuestro perfume</h2>
+      <p>Selvática es un perfume único que captura la esencia de la selva. Perfecto para cualquier ocasión: trabajo, fiestas o el día a día. ¡No te quedes sin el tuyo!</p>
+      <ul>
+        <li><b>Notas de salida:</b> hoja de higuera, cardamomo verde, lima kaffir</li>
+        <li><b>Notas de corazón:</b> orquídea nocturna, helecho, pimienta rosa</li>
+        <li><b>Notas de fondo:</b> vetiver, musgo húmedo, haba tonka</li>
+      </ul>
+      <a class="btn" href="#productos">Ver productos</a>
+    </div>
+  </section>
+
+  <section id="productos">
+    <h2>Nuestros productos</h2>
+    <p class="sub">¡Aprovecha nuestras ofertas por tiempo limitado!</p>
+    <div class="grid">
+      <div class="card product">
+        <span class="badge">NUEVO</span>
+        <img src="/img/tamano-1.webp" alt="Frasco Selvática de 30 ml" loading="lazy" />
+        <h3>Selvática 30 ml</h3>
+        <div class="stars" aria-label="5 estrellas">★★★★★</div>
+        <p class="price">Próximamente</p>
+        <a class="btn" href="#contacto">Avísame</a>
+      </div>
+      <div class="card product">
+        <span class="badge">-15%</span>
+        <img src="/img/tamano-2.webp" alt="Frasco Selvática de 50 ml" loading="lazy" />
+        <h3>Selvática 50 ml</h3>
+        <div class="stars" aria-label="5 estrellas">★★★★★</div>
+        <p class="price">$89.990 <span class="old">$105.990</span></p>
+        <a class="btn btn--orange" href="./#comprar">Agregar al carrito</a>
+      </div>
+      <div class="card product">
+        <span class="badge">MÁS VENDIDO</span>
+        <img src="/img/tamano-3.webp" alt="Frasco Selvática de 100 ml" loading="lazy" />
+        <h3>Selvática 100 ml</h3>
+        <div class="stars" aria-label="5 estrellas">★★★★★</div>
+        <p class="price">$129.990 <span class="old">$149.990</span></p>
+        <a class="btn btn--orange" href="./#comprar">Agregar al carrito</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" id="opiniones">
+    <h2>Lo que dicen nuestros clientes</h2>
+    <p class="sub">Más de 500 clientes felices 😊</p>
+    <div class="grid">
+      <div class="card review">"¡Me encantó! Huele increíble y dura todo el día."<b>— Carolina M. ★★★★★</b></div>
+      <div class="card review">"Llegó súper rápido y muy bien embalado. 100% recomendado."<b>— Diego R. ★★★★★</b></div>
+      <div class="card review">"Lo compré de regalo y fue un éxito total."<b>— Valentina P. ★★★★★</b></div>
+    </div>
+  </section>
+
+  <section class="newsletter" id="contacto">
+    <h2>¡Suscríbete y obtén 10% de descuento!</h2>
+    <p class="sub">Recibe ofertas exclusivas en tu correo.</p>
+    <form onsubmit="event.preventDefault(); this.querySelector('button').textContent = '¡Gracias! (demo)';">
+      <label for="mail" style="position:absolute;left:-9999px">Correo</label>
+      <input id="mail" type="email" placeholder="Tu correo electrónico" required />
+      <button class="btn" type="submit">Suscribirme</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>© 2026 Selvática - Todos los derechos reservados | Hecho en Chile 🇨🇱</p>
+    <p><a href="mailto:hola@selvatica.cl">hola@selvatica.cl</a> · <a href="./">Volver a la versión original</a></p>
+  </footer>
+
+  <a class="wsp" href="mailto:hola@selvatica.cl">💬 ¿Necesitas ayuda?</a>
+</body>
+</html>
