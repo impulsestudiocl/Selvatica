@@ -1,4 +1,9 @@
 import './story.js';
+import { initAmbience } from './ambience.js';
+import { initViewer } from './viewer.js';
+
+initAmbience(document.querySelector('.top__sound'));
+initViewer();
 
 const menu = document.getElementById('site-menu');
 const menuToggle = document.getElementById('menu-toggle');

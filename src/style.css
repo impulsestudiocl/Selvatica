@@ -442,3 +442,51 @@ html:not(.three) .pyramid__fallback {
     background: linear-gradient(to bottom, rgba(7, 13, 10, 0), rgba(7, 13, 10, .82) 32%, rgba(7, 13, 10, .92));
   }
 }
+
+/* ---------- Sonido de selva nocturna (opcional, apagado por defecto) ---------- */
+.top__sound {
+  grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: .6rem;
+  padding-block: .8rem; border: 0; background: none; color: inherit; cursor: pointer;
+  font: inherit; font-size: .74rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+}
+.top__sound:hover, .top__sound:focus-visible { color: var(--gold); }
+.top__eq { display: inline-flex; align-items: end; gap: 2px; height: 10px; }
+.top__eq i { display: block; width: 2px; height: 100%; background: currentColor; transform-origin: bottom; transform: scaleY(.3); }
+.top__sound[aria-pressed="true"] .top__eq i { animation: eq .9s ease-in-out infinite alternate; }
+.top__sound[aria-pressed="true"] .top__eq i:nth-child(2) { animation-delay: -.35s; }
+.top__sound[aria-pressed="true"] .top__eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .top__sound[aria-pressed="true"] .top__eq i { animation: none; transform: scaleY(.8); } }
+
+/* ---------- Atmósferas de la pirámide: una por nota, detrás del frasco ---------- */
+.pyramid__moods { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.mood { position: absolute; inset: 0; opacity: 0; }
+.mood--salida {
+  background: radial-gradient(42% 60% at 73% 50%, rgba(150, 196, 92, .2), transparent 70%),
+              linear-gradient(115deg, transparent 30%, rgba(170, 210, 110, .06) 52%, transparent 70%);
+}
+.mood--corazon {
+  background: radial-gradient(40% 58% at 73% 50%, rgba(164, 104, 178, .22), transparent 70%),
+              radial-gradient(30% 40% at 30% 20%, rgba(120, 80, 150, .1), transparent 70%);
+}
+.mood--fondo {
+  background: radial-gradient(44% 62% at 73% 52%, rgba(203, 150, 74, .24), transparent 70%),
+              linear-gradient(to top, rgba(90, 60, 24, .18), transparent 55%);
+}
+@media (max-aspect-ratio: 1/1) {
+  .mood--salida { background: radial-gradient(60% 34% at 71% 32%, rgba(150, 196, 92, .2), transparent 70%); }
+  .mood--corazon { background: radial-gradient(60% 34% at 71% 32%, rgba(164, 104, 178, .22), transparent 70%); }
+  .mood--fondo { background: radial-gradient(64% 36% at 71% 32%, rgba(203, 150, 74, .24), transparent 70%), linear-gradient(to top, rgba(90, 60, 24, .18), transparent 55%); }
+}
+html:not(.motion) .pyramid__moods { display: none; }
+
+/* ---------- Visor 360° ---------- */
+.viewer { display: grid; justify-items: center; gap: 1.6rem; padding-block: clamp(6rem, 12vw, 10rem); text-align: center; }
+.viewer__head { display: grid; justify-items: center; gap: .9rem; }
+.viewer__hint { color: var(--muted); font-size: .9rem; }
+.viewer__stage { position: relative; width: min(100%, 34rem); aspect-ratio: 4 / 5; cursor: grab; touch-action: pan-y; }
+.viewer__stage:active { cursor: grabbing; }
+.viewer__stage:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
+.viewer__canvas { display: block; width: 100%; height: 100%; }
+.viewer__cap { border: 0; background: none; color: inherit; cursor: pointer; font: inherit; }
+html:not(.js) .viewer { display: none; }

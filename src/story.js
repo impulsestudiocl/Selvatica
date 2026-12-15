@@ -220,7 +220,13 @@ function bottleScenes(portrait) {
     .fromTo(backdrop, { ...T[from] }, { ...T[to], duration, ease: 'none', immediateRender: false }, at);
 
   between(gsap.timeline({ scrollTrigger: { trigger: '#origen', start: 'top top', endTrigger: '#manifiesto', end: 'center center', scrub: true } }), 'hero', 'manifesto');
-  between(gsap.timeline({ scrollTrigger: { trigger: '#fragancia', start: 'top bottom', end: 'top top', scrub: true } }), 'manifesto', 'salida');
+  // Atmósferas de la pirámide (en el fondo fijo, detrás del frasco): una por nota. Cada una nace del
+  // frasco, crece y se funde; la anterior se expande y se apaga.
+  const moods = $$('.mood');
+  const NOTES = ['salida', 'corazon', 'fondo'];
+  moods.forEach((mood, i) => gsap.set(mood, { autoAlpha: 0, scale: 0.3, transformOrigin: `${T[NOTES[i]]['--gx']} ${T[NOTES[i]]['--gy']}` }));
+  between(gsap.timeline({ scrollTrigger: { trigger: '#fragancia', start: 'top bottom', end: 'top top', scrub: true } }), 'manifesto', 'salida')
+    .fromTo(moods[0], { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'power2.out', immediateRender: false }, 0);
 
   // Pirámide olfativa fijada: tres notas, el frasco gira y la tapa se eleva en el fondo.
   const steps = $$('.note');
@@ -236,11 +242,13 @@ function bottleScenes(portrait) {
     const at = 0.45 + index * 1.25;
     const [out, next] = [steps[index], steps[index + 1]];
     pyramid
-      .to(out.querySelector('.note__name span'), { yPercent: -115, duration: 0.5 }, at)
+      .to(out.querySelector('.note__name span'), { yPercent: -115, filter: 'blur(10px)', duration: 0.5 }, at)
+      .fromTo(moods[index + 1], { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'power2.out', immediateRender: false }, at)
+      .to(moods[index], { autoAlpha: 0, scale: 1.35, duration: 0.8 }, at + 0.3)
       .to(parts(out), { autoAlpha: 0, y: -24, stagger: 0.05, duration: 0.4 }, at)
       .set(out, { autoAlpha: 0 }, at + 0.55)
       .set(next, { autoAlpha: 1 }, at + 0.45)
-      .fromTo(next.querySelector('.note__name span'), { yPercent: 115 }, { yPercent: 0, duration: 0.6, immediateRender: false }, at + 0.45)
+      .fromTo(next.querySelector('.note__name span'), { yPercent: 115, filter: 'blur(10px)' }, { yPercent: 0, filter: 'blur(0px)', duration: 0.6, immediateRender: false }, at + 0.45)
       .fromTo(parts(next), { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.45, immediateRender: false }, at + 0.55)
       .to(labels[index], { opacity: 0.72, duration: 0.3 }, at + 0.4)
       .to(labels[index + 1], { opacity: 1, duration: 0.3 }, at + 0.4);
@@ -249,7 +257,8 @@ function bottleScenes(portrait) {
   gsap.from('.pyramid__steps, .pyramid__rail', { y: 50, autoAlpha: 0, duration: 1.4, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '#fragancia', start: 'top 65%', once: true } });
 
   // Salida: el frasco sube y se pierde mientras la campaña lo tapa.
-  between(gsap.timeline({ scrollTrigger: { trigger: '#campana', start: 'top bottom', end: 'top top', scrub: true } }), 'fondo', 'salir');
+  between(gsap.timeline({ scrollTrigger: { trigger: '#campana', start: 'top bottom', end: 'top top', scrub: true } }), 'fondo', 'salir')
+    .to(moods[2], { autoAlpha: 0, duration: 1, ease: 'none' }, 0);
 }
 
 // Poses del segundo frasco por capítulo; dir = lado hacia donde sale el aerosol.
@@ -437,6 +446,7 @@ document.fonts.ready.then(() => {
     const disposeSpray = root.classList.contains('three') ? sprayScenes(conditions.portrait) : null;
     chapters(conditions.portrait);
     reveals($('#objeto'));
+    reveals($('#giro'));
     formats();
     reveals($('#formatos'));
     purchase();
