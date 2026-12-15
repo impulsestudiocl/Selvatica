@@ -338,9 +338,10 @@ function sillage() {
     const value = counter.closest('dd');
     if (!value.hasAttribute('aria-label')) value.setAttribute('aria-label', value.textContent.replace(/\s+/g, ' '));
   });
-  const timeline = gsap.timeline({ scrollTrigger: { trigger: '#estela', start: 'top top', end: '+=130%', pin: true, scrub: true, anticipatePin: 1 } })
-    .fromTo('.sillage__media', { clipPath: 'inset(17% 30% 17% 30%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' })
-    .fromTo('.sillage__media img', { scale: 1.4 }, { scale: 1, duration: 1, ease: 'power2.inOut' }, 0)
+  // La foto nace de un punto en el centro y crece hasta llenar la pantalla; el tramo dura 3,2 pantallas de scroll.
+  const timeline = gsap.timeline({ scrollTrigger: { trigger: '#estela', start: 'top top', end: '+=320%', pin: true, scrub: true, anticipatePin: 1 } })
+    .fromTo('.sillage__media', { clipPath: 'inset(47% 48.5% 47% 48.5%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.in' })
+    .fromTo('.sillage__media img', { scale: 2.2 }, { scale: 1, duration: 1, ease: 'power2.inOut' }, 0)
     .from('.sillage h2, .sillage__inner > p, .stats > div', { autoAlpha: 0, y: 50, stagger: 0.08, duration: 0.5, ease: 'power3.out' }, 0.62);
   counters.forEach((counter) => {
     counter.dataset.count ||= counter.textContent;
