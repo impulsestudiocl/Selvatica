@@ -425,3 +425,20 @@ html:not(.three) .pyramid__fallback {
 @media (max-aspect-ratio: 1/1) {
   .three .bottle--spray { mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); }
 }
+
+/* ---------- Capítulos de "Selvática de cerca": texto fijo junto al render ---------- */
+.chapter-copy__rule { display: block; width: 3.5rem; height: 1px; margin-bottom: 1.4rem; background: var(--gold); transform-origin: left; }
+.chapter-copy h3 { perspective: 600px; }
+@media (min-width: 761px) {
+  /* El frasco va a la izquierda: el texto se queda en la columna derecha, a media altura, mientras gira */
+  .three .experience__step { align-items: start; padding-top: 38svh; }
+  .three .experience .chapter-copy { position: sticky; top: 38svh; z-index: 2; text-shadow: 0 1px 18px rgba(5, 10, 8, .9); }
+  .three .experience .chapter-copy h3 { font-size: clamp(1.4rem, 2.2vw, 2.1rem); }
+}
+@media (max-width: 760px) {
+  /* Celular: velo oscuro bajo el texto para que se lea aunque la nube del aerosol llene la pantalla */
+  .three .experience .chapter-copy {
+    margin-inline: calc(-1 * var(--gutter)); padding: 2.2rem var(--gutter) 2.4rem;
+    background: linear-gradient(to bottom, rgba(7, 13, 10, 0), rgba(7, 13, 10, .82) 32%, rgba(7, 13, 10, .92));
+  }
+}

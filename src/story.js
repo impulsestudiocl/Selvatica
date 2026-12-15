@@ -293,7 +293,6 @@ function sprayScenes(portrait) {
       }),
     });
     ScrollTrigger.create({ trigger: body, start: 'top top', end: 'bottom bottom', onUpdate(self) { progress = self.progress; sequence?.set(progress); } });
-    portraitText();
     return () => { sequence?.dispose(); sequence = false; };
   }
   ScrollTrigger.create({ trigger: body, start: 'top bottom', end: 'bottom top', onToggle(self) { sprayActive = self.isActive; syncSpray(); } });
@@ -304,12 +303,25 @@ function sprayScenes(portrait) {
   return () => { sprayActive = false; syncSpray(); };
 }
 
-// Celular: el texto queda fijo abajo (sticky); al terminar el capítulo se desvanece antes de subir por el frasco.
-function portraitText() {
-  $$('#objeto .experience__step').forEach((step) => gsap.to(step, {
-    autoAlpha: 0, ease: 'none',
-    scrollTrigger: { trigger: step, start: 'bottom 82%', end: 'bottom 66%', scrub: true },
-  }));
+// Capítulos de "Selvática de cerca": el texto queda fijo junto al render (sticky en CSS). Entra por partes
+// —número, línea dorada, título letra a letra, párrafo por líneas— y se desvanece al terminar el capítulo.
+function chapters(portrait) {
+  $$('#objeto .experience__step').forEach((step) => {
+    const copy = step.querySelector('.chapter-copy');
+    const title = copy.querySelector('h3');
+    const text = copy.querySelector('p:last-child');
+    const chars = SplitText.create(title, { type: 'chars' }).chars;
+    const lines = SplitText.create(text, { type: 'lines', mask: 'lines' }).lines;
+    gsap.timeline({ scrollTrigger: { trigger: copy, start: 'top 88%', toggleActions: 'play none none reverse' } })
+      .from(copy.querySelector('.chapter-copy__num'), { autoAlpha: 0, y: 14, duration: 0.8, ease: 'expo.out' })
+      .from(copy.querySelector('.chapter-copy__rule'), { scaleX: 0, duration: 1.3, ease: 'expo.inOut' }, 0.1)
+      .from(chars, { autoAlpha: 0, yPercent: 70, rotateX: -70, duration: 1.1, stagger: 0.035, ease: 'expo.out' }, 0.25)
+      .from(lines, { yPercent: 115, duration: 1.2, stagger: 0.09, ease: 'expo.out' }, 0.5);
+    gsap.to(copy, {
+      autoAlpha: 0, y: portrait ? -24 : -48, ease: 'none',
+      scrollTrigger: { trigger: step, start: portrait ? 'bottom 97%' : 'bottom 82%', end: portrait ? 'bottom 78%' : 'bottom 58%', scrub: true },
+    });
+  });
 }
 
 function campaign() {
@@ -422,6 +434,7 @@ document.fonts.ready.then(() => {
     reveals($('#campana'));
     sillage();
     const disposeSpray = root.classList.contains('three') ? sprayScenes(conditions.portrait) : null;
+    chapters(conditions.portrait);
     reveals($('#objeto'));
     formats();
     reveals($('#formatos'));
