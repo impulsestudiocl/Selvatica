@@ -420,3 +420,8 @@ html:not(.three) .pyramid__fallback {
   border: 1px solid var(--line); padding: .45rem .7rem; text-decoration: none;
 }
 .foot__ugly:hover { color: var(--ink); border-color: var(--gold); }
+
+/* Celular: la secuencia vertical (opaca sobre el fondo) se funde en los bordes al entrar y salir */
+@media (max-aspect-ratio: 1/1) {
+  .three .bottle--spray { mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); }
+}

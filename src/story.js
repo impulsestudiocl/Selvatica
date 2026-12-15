@@ -280,18 +280,36 @@ function sprayScenes(portrait) {
   });
   // El canvas se fija mientras pasan los capítulos; antes y después se desplaza con la página.
   ScrollTrigger.create({ trigger: body, start: 'top top', end: 'bottom bottom', pin: '#bottle-spray', pinSpacing: false });
+  if (portrait) {
+    // Celular: en vez del frasco de sprites, la secuencia vertical de Cycles. Se carga al acercarse a la sección.
+    let sequence = null;
+    let progress = 0;
+    ScrollTrigger.create({
+      trigger: body, start: 'top bottom+=150%', once: true,
+      onEnter: () => import('./sequence.js').then(({ createSequence }) => {
+        if (sequence !== null) return;
+        sequence = createSequence($('#bottle-spray'));
+        sequence.set(progress);
+      }),
+    });
+    ScrollTrigger.create({ trigger: body, start: 'top top', end: 'bottom bottom', onUpdate(self) { progress = self.progress; sequence?.set(progress); } });
+    portraitText();
+    return () => { sequence?.dispose(); sequence = false; };
+  }
   ScrollTrigger.create({ trigger: body, start: 'top bottom', end: 'bottom top', onToggle(self) { sprayActive = self.isActive; syncSpray(); } });
   move('#anatomia', 'enter', 'cristal', 'top bottom', 'center center');
   move('#apertura', 'cristal', 'apertura', 'top bottom', 'center center');
   move('#esencia', 'apertura', 'esencia', 'top bottom', 'top top');
   move('#esencia', 'esencia', 'salir', 'bottom bottom', 'bottom top');
-  // Celular: el texto queda fijo abajo (sticky); al terminar el capítulo se desvanece antes de subir por el frasco.
-  if (portrait) {
-    $$('#objeto .experience__step').forEach((step) => gsap.to(step, {
-      autoAlpha: 0, ease: 'none',
-      scrollTrigger: { trigger: step, start: 'bottom 82%', end: 'bottom 66%', scrub: true },
-    }));
-  }
+  return () => { sprayActive = false; syncSpray(); };
+}
+
+// Celular: el texto queda fijo abajo (sticky); al terminar el capítulo se desvanece antes de subir por el frasco.
+function portraitText() {
+  $$('#objeto .experience__step').forEach((step) => gsap.to(step, {
+    autoAlpha: 0, ease: 'none',
+    scrollTrigger: { trigger: step, start: 'bottom 82%', end: 'bottom 66%', scrub: true },
+  }));
 }
 
 function campaign() {
@@ -403,12 +421,13 @@ document.fonts.ready.then(() => {
     campaign();
     reveals($('#campana'));
     sillage();
-    if (root.classList.contains('three')) sprayScenes(conditions.portrait);
+    const disposeSpray = root.classList.contains('three') ? sprayScenes(conditions.portrait) : null;
     reveals($('#objeto'));
     formats();
     reveals($('#formatos'));
     purchase();
     reveals($('#comprar'));
+    return () => disposeSpray?.();
   });
   footer();
   chrome();

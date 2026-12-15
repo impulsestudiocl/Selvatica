@@ -17,3 +17,8 @@ assets-src/mask3/
 assets-src/selvatica_frasco_alpha.webm
 assets-src/selvatica_frasco_empaquetado.mp4
 assets-src/selvatica_selva_HQ.mp4
+
+# Render móvil: cuadros PNG, pruebas y escena (pesada)
+assets-src/frames_movil/
+assets-src/movil_test/
+assets-src/selvatica_movil.blend
